@@ -1,0 +1,50 @@
+// Raw palette values — never use directly in components; map via _themes.scss.
+// Avoid pure #FFFFFF / #000000 (harsh contrast, eye strain).
+
+$palette-greige: (
+  bg-base: #f9f9f7,
+  bg-surface: #ebebe6,
+  text-primary: #333333,
+  accent-muted: #a39b8b,
+  accent: #5e6b5a,
+  warning: #b8860b,
+);
+
+$palette-slate: (
+  bg-base: #f0f4fb,
+  bg-surface: #e5ebf5,
+  text-primary: #1a2336,
+  accent-muted: #7a8b99,
+  accent: #2f5fc4,
+  warning: #b07212,
+);
+
+$palette-forest: (
+  bg-base: #161c18,
+  bg-surface: #1e2820,
+  text-primary: #dde8d8,
+  accent-muted: #6a8b6a,
+  accent: #7ab87a,
+  success: #5aad7a,
+  error: #d47070,
+);
+
+$palette-midnight: (
+  bg-base: #0f1117,
+  bg-surface: #171c28,
+  text-primary: #e0e6f0,
+  accent-muted: #5a7090,
+  accent: #6699cc,
+  success: #4aad8a,
+  error: #d47070,
+);
+
+$palette-corporate: (
+  bg-base: #f8fafc,
+  bg-surface: #e2e8f0,
+  text-primary: #1e293b,
+  accent-muted: #94a3b8,
+  accent: #1e40af,
+  success: #064e3b,
+  error: #991b1b,
+);

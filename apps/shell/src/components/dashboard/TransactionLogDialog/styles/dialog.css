@@ -1,0 +1,493 @@
+/* ── Transaction Log Dialog ─────────────────────────────────────────────────── */
+
+@media (min-width: 40rem) {
+  .pf-tld__dialog {
+    width: min(42rem, calc(100vw - 2rem)) !important;
+    max-height: min(94vh, 100dvh) !important;
+  }
+}
+
+.pf-tld__dialog .pf-dialog__body {
+  overflow-y: auto;
+}
+
+/* Header */
+.pf-tld__header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-bottom: 0;
+}
+
+.pf-tld__title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+/* Expense / Income toggle */
+.pf-tld__type-toggle {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.pf-tld__type-btn {
+  flex: 1;
+  padding: 0.3125rem 0.75rem;
+  border: 1px solid var(--pf-color-border, rgba(255,255,255,0.12));
+  border-radius: 6px;
+  background: transparent;
+  color: var(--pf-color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.pf-tld__type-btn:hover {
+  color: var(--pf-color-text-primary);
+  border-color: var(--pf-color-border-strong, rgba(255,255,255,0.25));
+}
+
+.pf-tld__type-btn--expense.pf-tld__type-btn--active {
+  background: color-mix(in srgb, #f87171 15%, transparent);
+  border-color: #f87171;
+  color: #f87171;
+}
+
+.pf-tld__type-btn--income.pf-tld__type-btn--active {
+  background: color-mix(in srgb, #4ade80 15%, transparent);
+  border-color: #4ade80;
+  color: #4ade80;
+}
+
+/* Body layout — tight gap to avoid scroll */
+.pf-tld__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+}
+
+/* Amount — grounded box */
+.pf-tld__amount-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.pf-tld__amount-box {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 1.5px solid var(--pf-color-border, rgba(255,255,255,0.15));
+  border-radius: 10px;
+  background: var(--pf-color-surface-raised, rgba(255,255,255,0.03));
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.pf-tld__amount-box:focus-within {
+  border-color: var(--pf-color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pf-color-primary) 18%, transparent);
+}
+
+.pf-tld__currency {
+  font-size: 1.5rem;
+  font-weight: 400;
+  color: var(--pf-color-text-muted);
+  flex-shrink: 0;
+  line-height: 1;
+  user-select: none;
+}
+
+.pf-tld__amount-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 2rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.pf-tld__amount-input::placeholder {
+  color: #c8d0dc;
+}
+
+.pf-tld__amount-input::-webkit-outer-spin-button,
+.pf-tld__amount-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.pf-tld__amount-input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Math pills — flush left, tight spacing */
+.pf-tld__math-pills {
+  display: flex;
+  gap: 0.3125rem;
+}
+
+.pf-tld__math-pill {
+  padding: 0.1875rem 0.5625rem;
+  border: 1px solid var(--pf-color-border, rgba(255,255,255,0.12));
+  border-radius: 99px;
+  background: transparent;
+  color: var(--pf-color-text-secondary, #94a3b8);
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+
+.pf-tld__math-pill:hover {
+  border-color: var(--pf-color-primary);
+  color: var(--pf-color-primary);
+  background: color-mix(in srgb, var(--pf-color-primary) 8%, transparent);
+}
+
+/* Date + Account — single aligned row */
+.pf-tld__date-account-row {
+  display: grid;
+  grid-template-columns: 1fr auto; /* date-col expands, account-col hugs content */
+  gap: 0.625rem;
+  align-items: center;
+}
+
+.pf-tld__date-col {
+  min-width: 0;
+}
+
+.pf-tld__plan-mismatch-warn {
+  margin: 0;
+  padding: 0.375rem 0.625rem;
+  border-radius: 6px;
+  background: rgba(217, 119, 6, 0.1);
+  border: 1px solid rgba(217, 119, 6, 0.3);
+  color: #92400e;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.pf-tld__date-strip {
+  min-width: 0;
+  display: flex;
+  gap: 0.4375rem;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.pf-tld__date-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.pf-tld__date-day {
+  flex-shrink: 0;
+  padding: 0.3125rem 0.625rem;
+  border: 1px solid var(--pf-color-border, rgba(255,255,255,0.1));
+  border-radius: 6px;
+  background: transparent;
+  color: var(--pf-color-text-muted);
+  font-size: 0.75rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.12s;
+  line-height: 1.4;
+}
+
+.pf-tld__date-day:hover {
+  border-color: var(--pf-color-primary);
+  color: var(--pf-color-text-primary);
+}
+
+.pf-tld__date-day--active {
+  border-color: var(--pf-color-primary) !important;
+  background: color-mix(in srgb, var(--pf-color-primary) 18%, transparent);
+  color: var(--pf-color-primary) !important;
+  font-weight: 500;
+}
+
+.pf-tld__date-picker {
+  flex-shrink: 0;
+}
+
+.pf-tld__date-picker .pf-ledger-date-picker__input {
+  display: none;
+}
+
+.pf-tld__date-picker .pf-ledger-date-picker__calendar-btn {
+  width: calc(0.625rem + 0.75rem * 1.4 + 2px); /* exact pill border-box height */
+  height: calc(0.625rem + 0.75rem * 1.4 + 2px);
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--pf-color-border, rgba(255,255,255,0.1));
+  border-radius: 6px;
+  color: var(--pf-color-text-muted);
+  cursor: pointer;
+  transition: all 0.12s;
+}
+
+.pf-tld__date-picker .pf-ledger-date-picker__calendar-btn:hover {
+  border-color: var(--pf-color-primary);
+  color: var(--pf-color-primary);
+}
+
+/* Account col — matches cascade label + react-select pattern */
+.pf-tld__account-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex-shrink: 0;
+  width: 11.5rem;
+}
+
+/* 3-tier cascade */
+.pf-tld__cascade {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+/* Income: single-column */
+.pf-tld__cascade-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+/* Expense: flexible column layout — tier3 hidden until tier2 is selected */
+.pf-tld__cascade-grid {
+  display: flex;
+  gap: 0.375rem;
+  align-items: start;
+}
+
+.pf-tld__cascade-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.pf-tld__cascade-arrow {
+  display: flex;
+  align-items: flex-start;
+  padding-top: 1.45rem;
+  color: var(--pf-color-text-muted, #64748b);
+  font-size: 1rem;
+  user-select: none;
+  line-height: 36px;
+}
+
+.pf-tld__cascade-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+}
+
+.pf-tld__cascade-optional {
+  font-size: 0.625rem;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #9ca3af;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 0 0.25rem;
+}
+
+/* Selected-value pill inside any react-select control */
+.pf-tld-sel__value-pill {
+  display: inline-flex;
+  align-items: center;
+  background: #eef2ff;
+  color: #3730a3;
+  border: 1px solid #c7d2fe;
+  border-radius: 99px;
+  padding: 0.1875rem 0.625rem;
+  font-size: clamp(0.5625rem, 1.8cqi, 0.6875rem);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  max-width: 100%;
+  line-height: 1.4;
+}
+
+/* Cascade controls: explicit light-theme override */
+.pf-tld-sel__control {
+  background: #ffffff !important;
+  border-color: #d1d5db !important;
+  min-height: 36px !important;
+}
+
+/* "+ Add new…" button below tier2 */
+.pf-tld__add-new-btn {
+  background: none;
+  border: none;
+  color: var(--pf-color-primary, #60a5fa);
+  font-size: 0.6875rem;
+  cursor: pointer;
+  padding: 0.1rem 0;
+  text-align: left;
+  opacity: 0.8;
+  transition: opacity 0.15s;
+}
+.pf-tld__add-new-btn:hover { opacity: 1; }
+
+/* Inline create row */
+.pf-tld__add-new-row {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.pf-tld__add-new-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--pf-color-primary, #60a5fa);
+  background: rgba(255,255,255,0.04);
+  color: #e2e8f0;
+  font-size: 0.75rem;
+  outline: none;
+}
+.pf-tld__add-new-input::placeholder { color: #64748b; }
+
+.pf-tld__add-new-confirm,
+.pf-tld__add-new-cancel {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 0.8rem;
+  padding: 0.15rem 0.35rem;
+  border-radius: 4px;
+  line-height: 1;
+  transition: background 0.15s;
+}
+.pf-tld__add-new-confirm { color: #4ade80; }
+.pf-tld__add-new-confirm:hover { background: rgba(74,222,128,0.12); }
+.pf-tld__add-new-confirm:disabled { opacity: 0.4; cursor: default; }
+.pf-tld__add-new-cancel { color: #f87171; }
+.pf-tld__add-new-cancel:hover { background: rgba(248,113,113,0.12); }
+
+/* Responsive: stack cascade on narrow screens */
+@media (max-width: 32rem) {
+  .pf-tld__cascade-grid {
+    grid-template-columns: 1fr;
+  }
+  .pf-tld__cascade-arrow { display: none; }
+}
+
+/* Merchant + Description — side by side */
+.pf-tld__fields-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.pf-tld__desc-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.pf-tld__desc-hint {
+  font-size: 0.6875rem;
+  color: var(--pf-color-text-disabled, rgba(255,255,255,0.3));
+  padding-left: 0.125rem;
+}
+
+/* Recurring bill row */
+.pf-tld__recurring-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.5rem 0.625rem;
+  background: var(--pf-color-surface-raised, rgba(255,255,255,0.03));
+  border: 1px solid var(--pf-color-border, rgba(255,255,255,0.08));
+  border-radius: 8px;
+}
+
+.pf-tld__recurring-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--pf-color-text-secondary);
+  cursor: pointer;
+}
+
+.pf-tld__recurring-label input[type="checkbox"] {
+  accent-color: var(--pf-color-primary);
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+}
+
+.pf-tld__recurring-day {
+  padding: 0.25rem 0.5rem;
+  background: var(--pf-color-surface-elevated, #252b3b);
+  border: 1px solid var(--pf-color-border, rgba(255,255,255,0.12));
+  border-radius: 6px;
+  color: var(--pf-color-text-primary);
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+/* Secondary "Save & add another" — blue outline, not filled */
+.pf-tld__btn-add-another {
+  background: transparent !important;
+  border-color: var(--pf-color-primary, #3b82f6) !important;
+  color: var(--pf-color-primary, #3b82f6) !important;
+}
+.pf-tld__btn-add-another:not(:disabled):hover {
+  background: color-mix(in srgb, var(--pf-color-primary, #3b82f6) 10%, transparent) !important;
+}
+.pf-tld__btn-add-another:disabled {
+  opacity: 0.45 !important;
+}
+
+/* Primary Save button */
+.pf-tld__btn-save {
+  background: var(--pf-color-primary, #3b82f6) !important;
+  border-color: var(--pf-color-primary, #3b82f6) !important;
+  color: #fff !important;
+}
+.pf-tld__btn-save:not(:disabled):hover {
+  background: color-mix(in srgb, var(--pf-color-primary, #3b82f6) 85%, #fff) !important;
+}
+.pf-tld__btn-save:disabled {
+  opacity: 0.45 !important;
+}
+
+/* Mobile: stack date+account and fields */
+@media (max-width: 30rem) {
+  .pf-tld__date-account-row {
+    flex-wrap: wrap;
+  }
+  .pf-tld__account-col {
+    width: 100%;
+  }
+  .pf-tld__fields-row {
+    grid-template-columns: 1fr;
+  }
+}

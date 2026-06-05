@@ -1,0 +1,106 @@
+﻿/* ═══════════════════════════════════════════════════════════
+   Reports page — Sweep History card
+   ═══════════════════════════════════════════════════════════ */
+
+.pf-sweep-history {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.pf-sweep-history__empty {
+  font-size: 0.85rem;
+  color: var(--pf-color-text-muted, #6b7280);
+  text-align: center;
+  padding: 1.5rem 0;
+}
+
+/* ── Row ── */
+
+.pf-sweep-row {
+  border: 1px solid var(--pf-color-border, #e5e7eb);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--pf-color-surface, #fff);
+}
+
+.pf-sweep-row--undone {
+  opacity: 0.55;
+}
+
+.pf-sweep-row__summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.pf-sweep-row__date {
+  font-size: 0.8rem;
+  color: var(--pf-color-text-muted, #6b7280);
+  min-width: 9rem;
+}
+
+.pf-sweep-row__amount {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.pf-sweep-row--undone .pf-sweep-row__amount {
+  text-decoration: line-through;
+}
+
+.pf-sweep-row__dest {
+  font-size: 0.85rem;
+  color: var(--pf-color-text-secondary, #374151);
+  flex: 1;
+}
+
+.pf-sweep-row__undone-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pf-color-text-muted, #6b7280);
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  padding: 0.1rem 0.4rem;
+}
+
+.pf-sweep-row__toggle {
+  margin-left: auto;
+  font-size: 0.78rem;
+  color: var(--pf-color-primary, #3b82f6);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* ── Breakdown table ── */
+
+.pf-sweep-breakdown {
+  width: 100%;
+  margin-top: 0.75rem;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.pf-sweep-breakdown th,
+.pf-sweep-breakdown td {
+  padding: 0.3rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--pf-color-border, #e5e7eb);
+}
+
+.pf-sweep-breakdown th {
+  font-weight: 600;
+  color: var(--pf-color-text-muted, #6b7280);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.pf-sweep-breakdown__num {
+  text-align: right;
+}

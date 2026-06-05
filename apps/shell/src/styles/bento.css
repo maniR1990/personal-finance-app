@@ -1,0 +1,15 @@
+/* ═══════════════════════════════════════════════════════════
+   bento.css — index file
+   All rules live in component-scoped partials below.
+   ═══════════════════════════════════════════════════════════ */
+
+@import "./design-tokens.css";
+@import "./help.css";
+@import "./dashboard.css";
+@import "./goals.css";
+@import "./routing-panel.css";
+@import "./settings.css";
+@import "./routing-detail.css";
+@import "./dialogs.css";
+@import "./reports.css";
+@import "./goal-detail.css";

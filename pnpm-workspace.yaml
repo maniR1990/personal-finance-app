@@ -1,0 +1,10 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+catalog:
+  react: ^19.0.0
+  react-dom: ^19.0.0
+  sass: ^1.85.0
+  zod: ^3.24.2
+  consola: ^3.4.0

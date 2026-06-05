@@ -1,0 +1,27 @@
+{
+  "name": "@personalfinance/storybook",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build -o dist/storybook"
+  },
+  "dependencies": {
+    "@personalfinance/core": "workspace:*",
+    "@personalfinance/platform": "workspace:*",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@fontsource/geist-mono": "^5.2.5",
+    "@fontsource/geist-sans": "^5.2.5",
+    "@storybook/addon-a11y": "8.6.18",
+    "@storybook/addon-essentials": "8.6.18",
+    "@storybook/react": "8.6.18",
+    "@storybook/react-vite": "8.6.18",
+    "sass": "catalog:",
+    "storybook": "8.6.18",
+    "typescript": "~5.7.3",
+    "vite": "^6.2.0"
+  }
+}

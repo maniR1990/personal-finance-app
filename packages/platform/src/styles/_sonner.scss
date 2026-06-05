@@ -1,0 +1,35 @@
+@use "./tokens" as *;
+@use "./typography" as *;
+
+// Sonner host + toasts — align with greige / slate tokens (see _themes.scss)
+[data-sonner-toaster].pf-toaster {
+  --width: 22rem;
+  --border-radius: #{$radius-md};
+  --normal-bg: #{$color-bg-surface};
+  --normal-border: #{$color-border};
+  --normal-text: #{$color-text-primary};
+  --success-bg: #{$color-bg-surface};
+  --success-border: #{$color-success};
+  --success-text: #{$color-text-primary};
+  --error-bg: #{$color-bg-surface};
+  --error-border: #{$color-error};
+  --error-text: #{$color-text-primary};
+  --gray1: #{$color-bg-base};
+  z-index: var(--pf-z-toast, 12000);
+}
+
+[data-sonner-toaster].pf-toaster [data-sonner-toast] {
+  font-family: $font-sans;
+  @include text-body;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 12%);
+}
+
+.pf-toast__title {
+  font-weight: 600;
+  color: $color-text-primary;
+}
+
+.pf-toast__description {
+  color: $color-text-muted;
+  @include text-caption;
+}

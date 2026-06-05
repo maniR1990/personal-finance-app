@@ -1,0 +1,66 @@
+{
+  "name": "api",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/api/src",
+  "projectType": "application",
+  "tags": ["type:app", "scope:api"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/apps/api/dist"],
+      "options": {
+        "commands": [
+          "pnpm --filter @personalfinance/core run build",
+          "pnpm --filter @personalfinance/api exec prisma generate",
+          "pnpm --filter @personalfinance/api exec nest build"
+        ],
+        "parallel": false,
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "serve": {
+      "continuous": true,
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": [
+          "pnpm --filter @personalfinance/core run build",
+          "pnpm --filter @personalfinance/api exec nest start --watch"
+        ],
+        "parallel": false,
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "dev": {
+      "continuous": true,
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": [
+          "pnpm --filter @personalfinance/core run build",
+          "pnpm --filter @personalfinance/api exec nest start --watch"
+        ],
+        "parallel": false,
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "start": {
+      "continuous": true,
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node dist/main.js",
+        "cwd": "apps/api"
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": [
+          "pnpm --filter @personalfinance/core run build",
+          "pnpm --filter @personalfinance/api exec prisma generate",
+          "pnpm --filter @personalfinance/api exec tsc -p tsconfig.build.json --noEmit"
+        ],
+        "parallel": false,
+        "cwd": "{workspaceRoot}"
+      }
+    }
+  }
+}

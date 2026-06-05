@@ -1,0 +1,113 @@
+@use "./tokens" as *;
+@use "./typography" as *;
+
+.pf-slider {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+
+  &__label {
+    @include text-caption;
+    color: $color-text-muted;
+    white-space: nowrap;
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+  }
+
+  // Wrapper provides the coloured fill behind the native thumb
+  &__track-wrap {
+    position: relative;
+    flex: 1;
+    height: 4px;
+    border-radius: 999px;
+    background-color: color-mix(in srgb, $color-text-muted 22%, $color-bg-base);
+  }
+
+  &__fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: 999px;
+    background-color: $color-text-primary;
+    pointer-events: none;
+  }
+
+  &__input {
+    // Place on top of the track-wrap, fully transparent background so fill shows
+    position: absolute;
+    inset: 50% 0 auto;
+    transform: translateY(-50%);
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: none;
+
+      &::-webkit-slider-thumb {
+        outline: 2px solid $color-focus-ring;
+        outline-offset: 2px;
+      }
+
+      &::-moz-range-thumb {
+        outline: 2px solid $color-focus-ring;
+        outline-offset: 2px;
+      }
+    }
+
+    &::-webkit-slider-thumb {
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: $color-text-primary;
+      border: 2px solid $color-bg-base;
+      box-shadow: 0 1px 3px rgb(0 0 0 / 20%);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+
+      &:hover {
+        transform: scale(1.15);
+      }
+    }
+
+    &::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: $color-text-primary;
+      border: 2px solid $color-bg-base;
+      box-shadow: 0 1px 3px rgb(0 0 0 / 20%);
+      cursor: pointer;
+    }
+
+    // Hide native track so our custom track-wrap shows through
+    &::-webkit-slider-runnable-track {
+      background: transparent;
+    }
+
+    &::-moz-range-track {
+      background: transparent;
+    }
+  }
+
+  &__value {
+    @include text-label;
+    font-variant-numeric: tabular-nums;
+    min-width: 4.5rem;
+    padding: $space-1 $space-2;
+    text-align: right;
+    background-color: $color-bg-surface;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+    color: $color-text-primary;
+    white-space: nowrap;
+  }
+}

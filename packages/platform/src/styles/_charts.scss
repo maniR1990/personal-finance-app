@@ -1,0 +1,327 @@
+@use "./tokens" as *;
+@use "./typography" as *;
+
+.pf-chart {
+  width: 100%;
+}
+
+.pf-chart__title {
+  margin: 0 0 $space-3;
+  @include text-heading-2;
+  color: $color-text-primary;
+  font-size: 1rem;
+}
+
+// — Donut —
+.pf-chart__donut-wrap {
+  position: relative;
+  width: 100%;
+  min-height: 280px;
+}
+
+.pf-chart__donut-center {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: $space-1;
+}
+
+.pf-chart__donut-center-label {
+  @include text-caption;
+  color: $color-text-muted;
+}
+
+.pf-chart__donut-center-value {
+  @include text-heading-2;
+  font-size: 1.15rem;
+  color: $color-text-primary;
+}
+
+.pf-chart-tooltip-inner {
+  padding: $space-2 $space-3;
+}
+
+.pf-chart-tooltip__label {
+  @include text-caption;
+  color: $color-text-muted;
+  margin-bottom: 2px;
+}
+
+.pf-chart-tooltip__value {
+  @include text-label;
+  color: $color-text-primary;
+}
+
+// — Budget bars —
+.pf-chart-budget {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}
+
+.pf-chart-budget__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: $space-3;
+}
+
+.pf-chart-budget__category {
+  @include text-label;
+  color: $color-text-primary;
+}
+
+.pf-chart-budget__amounts {
+  flex-shrink: 0;
+  @include text-caption;
+  color: $color-text-muted;
+}
+
+.pf-chart-budget__planned {
+  color: $color-text-muted;
+}
+
+.pf-chart-budget__trackWrap {
+  position: relative;
+}
+
+.pf-chart-budget__track {
+  position: relative;
+  height: 0.65rem;
+  border-radius: 999px;
+  overflow: hidden;
+  background-color: color-mix(
+    in srgb,
+    var(--pf-color-text-muted) 14%,
+    var(--pf-color-bg-base)
+  );
+  border: 1px solid $color-border;
+}
+
+.pf-chart-budget__fill {
+  height: 100%;
+  border-radius: inherit;
+  min-width: 2px;
+  transition: width 180ms ease, background-color 120ms ease;
+}
+
+// — Lifestyle area —
+.pf-chart-lifestyle {
+  width: 100%;
+}
+
+.pf-chart-lifestyle .recharts-cartesian-axis-tick-value {
+  font-family: var(--pf-font-sans, inherit);
+}
+
+.recharts-tooltip-wrapper:focus {
+  outline: none;
+}
+
+// — Cash flow river (Sankey) —
+.pf-chart-sankey__meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: $space-3;
+  margin-bottom: $space-3;
+}
+
+.pf-chart-sankey__total-label {
+  @include text-caption;
+  color: $color-text-muted;
+}
+
+.pf-chart-sankey {
+  outline: none;
+}
+
+.pf-chart-sankey .recharts-sankey-node {
+  fill: color-mix(in srgb, $color-text-primary 88%, $color-bg-surface);
+}
+
+.pf-chart-sankey .recharts-layer.recharts-sankey-link,
+.pf-chart-sankey .recharts-sankey-link-path {
+  cursor: default;
+}
+
+// — No-spend heatmap —
+.pf-chart--heatmap .pf-chart__title {
+  margin-bottom: $space-2;
+}
+
+.pf-heatmap__matrix {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+  width: min(16rem, 100%);
+}
+
+.pf-heatmap__headers {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.pf-heatmap__head {
+  @include text-caption;
+  color: $color-text-muted;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+
+.pf-heatmap__grid--month,
+.pf-heatmap__grid--week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  width: 100%;
+}
+
+.pf-heatmap__grid--week {
+  grid-template-rows: auto;
+}
+
+.pf-heatmap__year-frame {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-2;
+  max-width: 100%;
+}
+
+.pf-heatmap__year-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex-shrink: 0;
+  padding-top: 0;
+}
+
+.pf-heatmap__year-row-label {
+  height: var(--pf-heatmap-year-dot, 11px);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 1px;
+  @include text-caption;
+  font-size: 0.65rem;
+  line-height: 1;
+  color: $color-text-muted;
+  font-variant-numeric: tabular-nums;
+}
+
+.pf-heatmap__year-scroll {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pf-heatmap__grid--year {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, auto);
+  grid-template-columns: repeat(
+    var(--pf-heatmap-year-cols, 53),
+    minmax(10px, 12px)
+  );
+  gap: 3px;
+  width: max-content;
+}
+
+.pf-heatmap__grid--year .pf-heatmap__cell {
+  width: var(--pf-heatmap-year-dot, 11px);
+  box-sizing: border-box;
+}
+
+.pf-heatmap__cell {
+  aspect-ratio: 1;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background-color: color-mix(in srgb, $color-text-muted 12%, $color-bg-surface);
+
+  &--pad {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  &--empty {
+    background-color: color-mix(
+      in srgb,
+      $color-text-muted 10%,
+      $color-bg-base
+    );
+    border-color: $color-border;
+  }
+
+  &--no-spend {
+    background-color: color-mix(in srgb, $color-success 62%, transparent);
+    border-color: color-mix(in srgb, $color-success 45%, transparent);
+  }
+
+  &--budget {
+    background-color: color-mix(in srgb, $color-success 35%, transparent);
+    border-color: color-mix(in srgb, $color-success 30%, transparent);
+  }
+
+  &--over {
+    background-color: color-mix(in srgb, $color-error 45%, transparent);
+    border-color: color-mix(in srgb, $color-error 35%, transparent);
+  }
+}
+
+.pf-heatmap__legend {
+  list-style: none;
+  padding: $space-2 0 0;
+  margin: $space-2 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3 $space-4;
+}
+
+.pf-heatmap__legend li {
+  margin: 0;
+  padding: 0;
+  @include text-caption;
+  color: $color-text-muted;
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+}
+
+.pf-heatmap__swatch {
+  flex-shrink: 0;
+  width: 11px;
+  height: 11px;
+}
+
+// — Sparkline —
+.pf-sparkline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  overflow: hidden;
+  flex-shrink: 0;
+
+  &--empty {
+    border-radius: 4px;
+    background-color: color-mix(
+      in srgb,
+      $color-text-muted 12%,
+      $color-bg-surface
+    );
+    border: 1px dashed $color-border;
+  }
+
+  .recharts-wrapper {
+    max-width: 100%;
+    max-height: 100%;
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "types": ["vite/client"]
+  },
+  "include": [
+    ".storybook/**/*",
+    "../../packages/platform/src/**/*.stories.tsx",
+    "../../packages/platform/src/**/*.stories.ts",
+    "../../packages/platform/src/stories/**/*.tsx"
+  ],
+  "exclude": ["node_modules", "dist"]
+}

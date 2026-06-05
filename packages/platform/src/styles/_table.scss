@@ -1,0 +1,460 @@
+@use "./tokens" as *;
+
+// —— Data table compound component ——
+.pf-table {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background-color: $color-bg-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  overflow: hidden;
+
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: $space-3;
+    padding: $space-4;
+    border-bottom: 1px solid $color-border;
+    background-color: $color-bg-surface;
+  }
+
+  &__toolbar-meta {
+    flex: 1;
+    min-width: 12rem;
+  }
+
+  &__toolbar-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-2;
+  }
+
+  &__toolbar-title {
+    margin: 0;
+    @include text-heading-2;
+    color: $color-text-primary;
+  }
+
+  &__toolbar-info {
+    margin-top: 0.1rem;
+  }
+
+  &__toolbar-actions,
+  &__toolbar-slot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-2;
+  }
+
+  &__scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  &--responsive-scroll .pf-table__element {
+    min-width: 36rem;
+  }
+
+  &__element {
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+    font: inherit;
+    color: $color-text-primary;
+  }
+
+  &__head .pf-table__cell--header {
+    @include text-label;
+    text-align: left;
+    color: $color-text-muted;
+    background-color: $color-bg-base;
+    border-bottom: 1px solid $color-border;
+
+    &.pf-table__cell--align-right  { text-align: right; }
+    &.pf-table__cell--align-center { text-align: center; }
+  }
+
+  &__cell {
+    padding: $space-3 $space-4;
+    vertical-align: middle;
+    border-bottom: 1px solid $color-border;
+    text-align: left;
+
+    &--align-center {
+      text-align: center;
+    }
+
+    &--align-right {
+      text-align: right;
+    }
+  }
+
+  &__row {
+    background-color: $color-bg-surface;
+    transition: background-color 120ms ease;
+
+    &:hover {
+      background-color: $color-bg-base;
+    }
+
+    &--selected {
+      background-color: $color-bg-base;
+    }
+
+    &--expandable {
+      cursor: default;
+    }
+
+    &:last-child .pf-table__cell {
+      border-bottom: none;
+    }
+  }
+
+  &__row--nested-panel {
+    background-color: $color-bg-base;
+
+    > .pf-table__cell--nested {
+      padding: 0;
+      vertical-align: top;
+      border-bottom: 1px solid $color-border;
+    }
+  }
+
+  &__nested {
+    padding: $space-3 $space-4 $space-3 $space-5;
+    border-left: 3px solid $color-border;
+  }
+
+  &__nested-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      gap: $space-3;
+      padding: $space-2 0;
+      border-bottom: 1px solid $color-border;
+      @include text-body;
+      color: $color-text-primary;
+
+      &:last-child {
+        border-bottom: none;
+      }
+    }
+  }
+
+  &__expander {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-right: $space-2;
+    padding: 0;
+    border: none;
+    border-radius: $radius-sm;
+    background: transparent;
+    color: $color-text-muted;
+    cursor: pointer;
+    vertical-align: middle;
+
+    &:hover {
+      background-color: $color-bg-base;
+      color: $color-text-primary;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $color-focus-ring;
+      outline-offset: 2px;
+    }
+  }
+
+  &__expander-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+  }
+
+  &__cell-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-2;
+    min-width: 0;
+    width: 100%;
+  }
+
+  &__cell-display {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__cell-edit-btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: none;
+    border-radius: $radius-sm;
+    background: transparent;
+    color: $color-text-muted;
+    cursor: pointer;
+    line-height: 0;
+
+    &:hover {
+      background-color: $color-bg-base;
+      color: $color-text-primary;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $color-focus-ring;
+      outline-offset: 2px;
+    }
+  }
+
+  &__cell-input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: $space-1 $space-2;
+    font: inherit;
+    color: $color-text-primary;
+    background-color: $color-bg-base;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+
+    &:focus-visible {
+      border-color: $color-text-primary;
+      outline: none;
+    }
+  }
+
+  &__cell--editing {
+    padding-top: $space-2;
+    padding-bottom: $space-2;
+  }
+
+  &__cell--navigable {
+    outline: none;
+
+    &:focus-visible {
+      box-shadow: inset 0 0 0 2px
+        color-mix(in srgb, $color-text-primary 35%, transparent);
+      background-color: color-mix(
+        in srgb,
+        $color-text-primary 4%,
+        $color-bg-surface
+      );
+    }
+  }
+
+  &__cell--drag {
+    width: 2.25rem;
+    padding-left: $space-2;
+    padding-right: $space-1;
+    vertical-align: middle;
+  }
+
+  &__drag-handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: $radius-sm;
+    background: transparent;
+    color: $color-text-muted;
+    cursor: grab;
+    touch-action: none;
+
+    &:hover {
+      background-color: $color-bg-base;
+      color: $color-text-primary;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $color-focus-ring;
+      outline-offset: 1px;
+    }
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  &__row--dragging {
+    opacity: 0.72;
+    background-color: $color-bg-base;
+    box-shadow: 0 4px 12px color-mix(in srgb, $color-text-primary 10%, transparent);
+  }
+
+  &--keyboard-nav .pf-table__body .pf-table__cell--navigable {
+    cursor: cell;
+  }
+
+  &--striped .pf-table__body .pf-table__row:nth-child(even) {
+    background-color: $color-bg-base;
+
+    &:hover {
+      filter: brightness(0.98);
+    }
+  }
+
+  &--sticky-header .pf-table__head .pf-table__cell--header {
+    position: sticky;
+    top: var(--pf-table-sticky-top, 0);
+    z-index: var(--pf-z-table-sticky);
+    box-shadow: 0 1px 0 $color-border;
+  }
+
+  &--compact .pf-table__cell {
+    padding: $space-2 $space-3;
+  }
+
+  &__pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-3;
+    padding: $space-3 $space-4;
+    border-top: 1px solid $color-border;
+    background-color: $color-bg-surface;
+  }
+
+  &__pagination-range,
+  &__pagination-page {
+    @include text-caption;
+    color: $color-text-muted;
+  }
+
+  &__pagination-size {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-2;
+  }
+
+  &__pagination-size-label {
+    @include text-caption;
+    color: $color-text-muted;
+  }
+
+  &__pagination-select {
+    padding: $space-1 $space-6 $space-1 $space-2;
+    font: inherit;
+    color: $color-text-primary;
+    background-color: $color-bg-base;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+    cursor: pointer;
+
+    &:focus-visible {
+      border-color: $color-text-primary;
+      outline: none;
+    }
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+  }
+
+  &__pagination-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-2;
+  }
+
+  // Card layout on narrow viewports (requires `dataLabel` on body cells)
+  &--responsive-stack {
+    @media (max-width: 40rem) {
+      .pf-table__scroll {
+        overflow-x: visible;
+      }
+
+      .pf-table__element {
+        min-width: 0;
+      }
+
+      .pf-table__head {
+        display: none;
+      }
+
+      .pf-table__body .pf-table__row {
+        display: block;
+        margin-bottom: $space-3;
+        padding: $space-2 0;
+        border-bottom: 1px solid $color-border;
+
+        &:last-child {
+          border-bottom: none;
+        }
+      }
+
+      .pf-table__body .pf-table__cell {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: $space-3;
+        padding: $space-2 $space-4;
+        border-bottom: none;
+        text-align: right;
+
+        &::before {
+          content: attr(data-label);
+          flex: 1;
+          text-align: left;
+          @include text-label;
+          color: $color-text-muted;
+          padding-right: $space-2;
+        }
+
+        &:not([data-label])::before {
+          display: none;
+        }
+
+        &--align-center,
+        &--align-right {
+          text-align: right;
+        }
+      }
+
+      .pf-table__toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .pf-table__toolbar-actions {
+        width: 100%;
+
+        > * {
+          flex: 1;
+          min-width: 0;
+        }
+      }
+
+      .pf-table__pagination {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .pf-table__pagination-controls {
+        justify-content: space-between;
+      }
+    }
+  }
+}

@@ -1,0 +1,332 @@
+@use "./tokens" as *;
+
+// Shared muted picker tokens (neutral greige / slate)
+$picker-surface: color-mix(in srgb, $color-bg-surface 92%, $color-bg-base);
+$picker-border: color-mix(in srgb, $color-border 45%, transparent);
+$picker-muted: $color-text-muted;
+$picker-hover: color-mix(in srgb, $color-accent-muted 12%, $color-bg-surface);
+$picker-selected: color-mix(in srgb, $color-accent-muted 20%, $color-bg-surface);
+$picker-selected-border: color-mix(in srgb, $color-accent-muted 35%, $color-border);
+
+// —— Global month picker (header) ——
+.pf-global-month-picker {
+  display: inline-flex;
+
+  &__anchor {
+    display: inline-flex;
+    vertical-align: middle;
+  }
+
+  &__trigger {
+    min-width: 9.5rem;
+    justify-content: space-between;
+    color: $picker-muted;
+    background: $picker-surface;
+    border-color: $picker-border;
+
+    .pf-button__label {
+      font-weight: 500;
+    }
+
+    &:hover:not(:disabled) {
+      color: $color-text-primary;
+      background: color-mix(in srgb, $color-bg-surface 96%, $color-bg-base);
+      border-color: color-mix(in srgb, $color-border 65%, transparent);
+    }
+  }
+
+  &__panel {
+    &.pf-dropdown-menu__content {
+      width: max-content;
+      min-width: 12.75rem;
+      max-width: min(16rem, calc(100vw - 1rem));
+      padding: $space-3;
+    }
+
+    background: $picker-surface;
+    border: 1px solid $picker-border;
+    border-radius: $radius-md;
+    box-shadow: 0 6px 20px rgb(0 0 0 / 7%);
+  }
+
+  &__caption {
+    width: 100%;
+    height: auto;
+    margin: 0 0 $space-3;
+    padding: 0;
+    display: block;
+    font-weight: inherit;
+    font-size: inherit;
+  }
+
+  &__year {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-2;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  &__year-label {
+    @include text-label;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: $color-text-primary;
+    letter-spacing: 0.01em;
+  }
+
+  &__year-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 1px solid $picker-border;
+    border-radius: $radius-sm;
+    background: color-mix(in srgb, $color-bg-base 40%, transparent);
+    color: $picker-muted;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      color: $color-text-primary;
+      background: $picker-hover;
+      border-color: color-mix(in srgb, $color-border 60%, transparent);
+    }
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+  }
+
+  &__grid {
+    display: grid !important;
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(3.25rem, 1fr));
+    gap: $space-1;
+    margin: 0;
+    padding: 0;
+    border-collapse: separate;
+  }
+
+  &__month {
+    min-height: 2rem;
+    padding: $space-2 $space-1;
+    border: 1px solid transparent;
+    border-radius: $radius-sm;
+    background: transparent;
+    font: inherit;
+    @include text-label;
+    font-size: 0.8125rem;
+    color: color-mix(in srgb, $color-text-primary 78%, $picker-muted);
+    cursor: pointer;
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease,
+      color 120ms ease;
+
+    &:hover {
+      background: $picker-hover;
+      border-color: $picker-border;
+      color: $color-text-primary;
+    }
+
+    &--selected {
+      background: $picker-selected;
+      color: $color-text-primary;
+      border-color: $picker-selected-border;
+      font-weight: 600;
+    }
+  }
+
+  &__rdp {
+    --rdp-accent-color: #{color-mix(in srgb, $color-text-primary 70%, $picker-muted)};
+    --rdp-accent-background-color: #{$picker-hover};
+    --rdp-day-width: 2.75rem;
+    --rdp-day_button-width: 2.75rem;
+    width: 100%;
+    margin: 0;
+
+    .rdp-months {
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .rdp-month {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .rdp-month_caption {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    .rdp-month_grid {
+      display: grid !important;
+      width: 100%;
+    }
+
+    .rdp-weekdays,
+    .rdp-weeks,
+    .rdp-nav {
+      display: none !important;
+    }
+  }
+}
+
+// —— Ledger date picker (table cell) ——
+.pf-ledger-date-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  width: 100%;
+  min-width: 6.5rem;
+  max-width: 11rem;
+
+  &__input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    padding: $space-1 $space-2;
+    font: inherit;
+    @include text-body;
+    font-size: var(--pf-font-size-sm);
+    color: $color-text-primary;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: $radius-sm;
+
+    &::placeholder {
+      color: $picker-muted;
+    }
+
+    &:focus-visible {
+      outline: none;
+      border-color: color-mix(in srgb, $color-border 70%, transparent);
+      background: $picker-surface;
+    }
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+  }
+
+  &__calendar-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 1.75rem;
+    padding: 0;
+    border: none;
+    border-radius: $radius-sm;
+    background: transparent;
+    color: $picker-muted;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      color: $color-text-primary;
+      background: $picker-hover;
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+
+  &__popover {
+    z-index: var(--pf-z-dropdown);
+    padding: $space-2 $space-2 $space-3;
+    background: $picker-surface;
+    border: 1px solid $picker-border;
+    border-radius: $radius-md;
+    box-shadow: 0 6px 20px rgb(0 0 0 / 7%);
+    animation: pf-dropdown-in 120ms ease;
+  }
+}
+
+// —— react-day-picker skin (ledger calendar) ——
+.pf-day-picker {
+  --rdp-accent-color: #{color-mix(in srgb, $color-text-primary 65%, $picker-muted)};
+  --rdp-accent-background-color: #{$picker-hover};
+  margin: 0;
+  font: inherit;
+  color: $color-text-primary;
+
+  .rdp-month_caption {
+    margin-bottom: $space-2;
+    align-items: center;
+  }
+
+  .rdp-caption_label {
+    @include text-label;
+    font-size: 0.875rem;
+    color: $color-text-primary;
+  }
+
+  .rdp-nav-btn {
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid $picker-border;
+    border-radius: $radius-sm;
+    color: $picker-muted;
+    background: color-mix(in srgb, $color-bg-base 35%, transparent);
+
+    &:hover {
+      color: $color-text-primary;
+      background: $picker-hover;
+    }
+  }
+
+  .rdp-weekday {
+    @include text-caption;
+    color: $picker-muted;
+    opacity: 0.9;
+  }
+
+  .rdp-day_button {
+    width: 2rem;
+    height: 2rem;
+    border-radius: $radius-sm;
+    font: inherit;
+    @include text-label;
+    font-size: 0.8125rem;
+    color: color-mix(in srgb, $color-text-primary 80%, $picker-muted);
+
+    &:hover {
+      background: $picker-hover;
+      color: $color-text-primary;
+    }
+  }
+
+  .pf-day-picker__day-btn--selected .rdp-day_button,
+  .rdp-day_button[aria-selected="true"] {
+    background: $picker-selected;
+    color: $color-text-primary;
+    border: 1px solid $picker-selected-border;
+    font-weight: 600;
+  }
+
+  .pf-day-picker__day-btn--today:not(.pf-day-picker__day-btn--selected) .rdp-day_button {
+    box-shadow: 0 0 0 1px color-mix(in srgb, $picker-muted 55%, transparent) inset;
+  }
+
+  .pf-day-picker__day-btn--outside .rdp-day_button {
+    color: $picker-muted;
+    opacity: 0.55;
+  }
+
+  .pf-day-picker__day-btn--disabled .rdp-day_button {
+    opacity: 0.32;
+    pointer-events: none;
+  }
+}

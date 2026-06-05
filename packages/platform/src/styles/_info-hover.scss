@@ -1,0 +1,83 @@
+@use "./tokens" as *;
+
+.pf-info-hover {
+  display: inline-flex;
+  vertical-align: middle;
+  flex-shrink: 0;
+
+  &__trigger {
+    /* Plain control: Phosphor `Info` already includes a circle in the glyph — avoid a second ring. */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.25rem;
+    min-height: 1.25rem;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: $radius-sm;
+    background: transparent;
+    color: $color-text-muted;
+    cursor: default;
+    line-height: 0;
+
+    &:hover {
+      color: $color-text-primary;
+      background-color: rgb(0 0 0 / 5%);
+    }
+
+    &:focus-visible {
+      outline: 2px solid $color-focus-ring;
+      outline-offset: 2px;
+    }
+  }
+
+  &__panel {
+    z-index: var(--pf-z-hover-hint);
+    max-width: min(20rem, calc(100vw - 1rem));
+    pointer-events: auto;
+    animation: pf-info-hover-in 120ms ease;
+  }
+
+  &__panel-inner {
+    padding: $space-2 $space-3;
+    border-radius: $radius-md;
+    border: 1px solid $color-border;
+    background-color: $color-bg-surface;
+    color: $color-text-primary;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+    @include text-caption;
+    max-height: min(80vh, 600px);
+    overflow-y: visible;
+  }
+
+  &__text {
+    margin: 0;
+    @include text-caption;
+    color: $color-text-primary;
+  }
+
+  &__rich {
+    @include text-caption;
+    color: $color-text-primary;
+
+    p:first-child {
+      margin-top: 0;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+
+@keyframes pf-info-hover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

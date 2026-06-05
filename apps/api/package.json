@@ -1,0 +1,33 @@
+{
+  "name": "@personalfinance/api",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "nest": "nest",
+    "postinstall": "prisma generate",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "seed:smoke": "node scripts/seed-smoke.mjs",
+    "test:smoke": "node scripts/api-smoke-test.mjs",
+    "test": "vitest run",
+    "test:e2e": "vitest run test/api.e2e.test.ts test/dashboard-workflow.e2e.test.ts"
+  },
+  "dependencies": {
+    "@personalfinance/core": "workspace:*",
+    "@prisma/client": "^6.0.0",
+    "@nestjs/common": "^11.0.12",
+    "@nestjs/config": "^4.0.0",
+    "@nestjs/core": "^11.0.12",
+    "@nestjs/platform-express": "^11.0.12",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1"
+  },
+  "devDependencies": {
+    "prisma": "^6.0.0",
+    "@nestjs/cli": "^11.0.5",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.2",
+    "typescript": "~5.7.3",
+    "vitest": "^3.0.5"
+  }
+}

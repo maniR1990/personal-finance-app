@@ -1,0 +1,33 @@
+{
+  "name": "@personalfinance/platform",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./styles/global.scss": "./src/styles/global.scss",
+    "./styles/tokens.scss": "./src/styles/_tokens.scss",
+    "./styles/typography.scss": "./src/styles/_typography.scss"
+  },
+  "dependencies": {
+    "@personalfinance/core": "workspace:*",
+    "@personalfinance/kernel": "workspace:*",
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "@phosphor-icons/react": "^2.1.7",
+    "cmdk": "^1.0.4",
+    "date-fns": "^4.1.0",
+    "react-day-picker": "^9.8.0",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "recharts": "^2.15.4",
+    "sonner": "^1.7.4"
+  }
+}

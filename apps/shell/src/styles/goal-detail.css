@@ -1,0 +1,845 @@
+/* ═══════════════════════════════════════════════════════════
+   Goal Detail page layout & components (.pf-goal-detail-* / .pf-goal-*)
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Layout grid ─────────────────────────────────────────── */
+
+.pf-goal-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--sp-4);
+  margin-top: var(--sp-4);
+}
+
+@media (min-width: 64rem) {
+  .pf-goal-detail-grid {
+    grid-template-columns: 56fr 44fr;
+  }
+}
+
+.pf-goal-detail-left,
+.pf-goal-detail-right {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+/* ── Header ──────────────────────────────────────────────── */
+
+.pf-goal-detail__header-wrap {
+  margin-bottom: var(--sp-5);
+}
+
+.pf-goal-detail__back {
+  display: inline-block;
+  font-size: var(--f-sm);
+  color: var(--c-text-3);
+  text-decoration: none;
+  margin-bottom: var(--sp-3);
+  transition: color 0.15s;
+}
+
+.pf-goal-detail__back:hover {
+  color: var(--c-accent);
+}
+
+.pf-goal-detail__header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-4);
+}
+
+.pf-goal-detail__icon {
+  flex-shrink: 0;
+  width: 3.5rem;
+  height: 3.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.75rem;
+  border-radius: var(--r-lg);
+  background: var(--c-accent-bg);
+  border: 1px solid color-mix(in srgb, var(--c-accent) 20%, transparent);
+}
+
+.pf-goal-detail__meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.pf-goal-detail__name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-1);
+}
+
+.pf-goal-detail__name {
+  margin: 0;
+  font-size: var(--f-2xl);
+  font-weight: 700;
+  color: var(--c-text);
+  line-height: 1.2;
+}
+
+.pf-goal-detail__status {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2em 0.6em;
+  border-radius: var(--r-full);
+  font-size: var(--f-2xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pf-goal-detail__status--funded  { background: var(--c-success-bg); color: var(--c-success); }
+.pf-goal-detail__status--on-track { background: var(--c-accent-bg); color: var(--c-accent); }
+.pf-goal-detail__status--at-risk  { background: var(--c-warning-bg); color: var(--c-warning); }
+.pf-goal-detail__status--overdue  { background: var(--c-error-bg); color: var(--c-error); }
+.pf-goal-detail__status--none     { background: var(--c-surf-2); color: var(--c-text-3); }
+
+.pf-goal-detail__type-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2em 0.6em;
+  border-radius: var(--r-full);
+  font-size: var(--f-2xs);
+  font-weight: 600;
+  background: var(--c-surf-2);
+  color: var(--c-text-3);
+}
+
+.pf-goal-detail__desc {
+  all: unset;
+  display: block;
+  font-size: var(--f-sm);
+  color: var(--c-text-2);
+  cursor: pointer;
+  border-bottom: 1px dashed transparent;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.pf-goal-detail__desc:hover {
+  border-bottom-color: var(--c-accent);
+  color: var(--c-text);
+}
+
+.pf-goal-detail__desc--placeholder {
+  color: var(--c-text-3);
+  font-style: italic;
+}
+
+.pf-goal-detail__desc-input {
+  display: block;
+  width: 100%;
+  font-size: var(--f-sm);
+  color: var(--c-text);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--c-accent);
+  outline: none;
+  padding: 0.125rem 0;
+}
+
+.pf-goal-detail__timeline {
+  margin: var(--sp-1) 0 0;
+  font-size: var(--f-xs);
+  color: var(--c-text-3);
+}
+
+/* ── Progress bar ────────────────────────────────────────── */
+
+.pf-goal-detail__progress-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto;
+  gap: 0.25rem var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+
+.pf-goal-detail__progress-label {
+  font-size: var(--f-sm);
+  color: var(--c-text-2);
+  grid-column: 1;
+}
+
+.pf-goal-detail__progress-pct {
+  font-size: var(--f-sm);
+  font-weight: 600;
+  color: var(--c-text);
+  grid-column: 2;
+  text-align: right;
+}
+
+.pf-goal-detail__bar {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: var(--r-full);
+  background: var(--c-surf-2);
+  overflow: hidden;
+}
+
+.pf-goal-detail__bar-fill {
+  height: 100%;
+  border-radius: var(--r-full);
+  transition: width 0.4s ease;
+}
+
+/* ── Metrics strip ───────────────────────────────────────── */
+
+.pf-goal-metrics {
+  display: flex;
+  gap: var(--sp-3);
+  overflow-x: auto;
+  padding-bottom: var(--sp-1);
+  margin-bottom: var(--sp-4);
+  scrollbar-width: none;
+}
+
+.pf-goal-metrics::-webkit-scrollbar {
+  display: none;
+}
+
+.pf-goal-metrics__card {
+  flex: 0 0 auto;
+  min-width: 9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: var(--sp-4);
+  border-radius: var(--r-md);
+  border: 1px solid color-mix(in srgb, var(--c-border) 45%, transparent);
+  background: color-mix(in srgb, var(--c-surf) 92%, var(--c-bg));
+  box-shadow: var(--sh-sm);
+}
+
+.pf-goal-metrics__label {
+  font-size: var(--f-2xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-text-3);
+}
+
+.pf-goal-metrics__value {
+  font-size: var(--f-xl);
+  font-weight: 700;
+  color: var(--c-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.pf-goal-metrics__sub {
+  font-size: var(--f-xs);
+  color: var(--c-text-3);
+}
+
+.pf-goal-metrics__sub--hint {
+  color: color-mix(in srgb, var(--c-accent) 70%, transparent);
+  font-style: italic;
+}
+
+.pf-goal-metrics__card--editable {
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.pf-goal-metrics__card--editable:hover {
+  border-color: color-mix(in srgb, var(--c-accent) 50%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--c-accent) 12%, transparent);
+}
+
+.pf-goal-metrics__date-input {
+  all: unset;
+  font-size: var(--f-sm);
+  font-weight: 600;
+  color: var(--c-text);
+  border-bottom: 2px solid var(--c-accent);
+  padding-bottom: 0.1rem;
+  cursor: text;
+  width: 100%;
+}
+
+/* ── Panel card ──────────────────────────────────────────── */
+
+.pf-goal-panel {
+  background: color-mix(in srgb, var(--c-surf) 92%, var(--c-bg));
+  border: 1px solid color-mix(in srgb, var(--c-border) 45%, transparent);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-sm);
+}
+
+.pf-goal-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-4) var(--sp-5) var(--sp-3);
+  border-bottom: 1px solid color-mix(in srgb, var(--c-border) 30%, transparent);
+}
+
+.pf-goal-panel__title {
+  font-size: var(--f-sm);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--c-accent);
+}
+
+.pf-goal-panel__body {
+  padding: var(--sp-4) var(--sp-5) var(--sp-5);
+}
+
+.pf-goal-panel__sub-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sp-2);
+}
+
+.pf-goal-panel__sub-label {
+  font-size: var(--f-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--c-text-3);
+}
+
+.pf-goal-panel__divider {
+  border: none;
+  border-top: 1px solid color-mix(in srgb, var(--c-border) 30%, transparent);
+  margin: var(--sp-4) 0;
+}
+
+.pf-goal-panel__empty {
+  font-size: var(--f-sm);
+  color: var(--c-text-3);
+  font-style: italic;
+  margin: var(--sp-2) 0;
+}
+
+/* ── Spending table ──────────────────────────────────────── */
+
+.pf-goal-spend-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--f-sm);
+}
+
+.pf-goal-spend-table th {
+  font-size: var(--f-2xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--c-text-3);
+  text-align: right;
+  padding: 0 var(--sp-2) var(--sp-2);
+}
+
+.pf-goal-spend-table th:first-child {
+  text-align: left;
+}
+
+.pf-goal-spend-table__empty {
+  text-align: center;
+  padding: var(--sp-4);
+  color: var(--c-text-3);
+  font-style: italic;
+}
+
+.pf-goal-spend-row {
+  border-bottom: 1px solid color-mix(in srgb, var(--c-border) 25%, transparent);
+  transition: background 0.1s;
+}
+
+.pf-goal-spend-row:hover {
+  background: color-mix(in srgb, var(--c-accent) 4%, transparent);
+}
+
+.pf-goal-spend-row td {
+  padding: var(--sp-2);
+  vertical-align: top;
+}
+
+.pf-goal-spend-row td:first-child {
+  padding-left: 0;
+}
+
+.pf-goal-spend-row__name {
+  display: block;
+  font-weight: 500;
+  color: var(--c-text);
+}
+
+.pf-goal-spend-row__notes {
+  display: block;
+  font-size: var(--f-xs);
+  color: var(--c-text-3);
+}
+
+.pf-goal-spend-row__amount {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pf-goal-spend-row--totals td {
+  font-weight: 600;
+  border-top: 2px solid color-mix(in srgb, var(--c-border) 40%, transparent);
+  background: color-mix(in srgb, var(--c-surf-2) 50%, transparent);
+  padding: var(--sp-2);
+}
+
+.pf-goal-spend__variance--over   { color: var(--c-error); }
+.pf-goal-spend__variance--under  { color: var(--c-success); }
+.pf-goal-spend__actual--pending  { color: var(--c-text-3); font-style: italic; }
+
+.pf-goal-spend-row__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  justify-content: flex-end;
+}
+
+.pf-goal-spend-row__action-btn {
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-1);
+  border-radius: var(--r-sm);
+  color: var(--c-text-3);
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s;
+}
+
+.pf-goal-spend-row:hover .pf-goal-spend-row__action-btn {
+  opacity: 1;
+}
+
+.pf-goal-spend-row__action-btn:hover {
+  color: var(--c-accent);
+}
+
+.pf-goal-spend-row__action-btn--delete:hover {
+  color: var(--c-error);
+}
+
+.pf-goal-spend-row--editing td {
+  padding: var(--sp-2) 0;
+}
+
+/* ── Action Planner ──────────────────────────────────────── */
+
+.pf-goal-task__progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+  font-size: var(--f-xs);
+  color: var(--c-text-3);
+}
+
+.pf-goal-task__bar-track {
+  flex: 1;
+  height: 4px;
+  border-radius: var(--r-full);
+  background: var(--c-surf-2);
+  overflow: hidden;
+}
+
+.pf-goal-task__bar-fill {
+  height: 100%;
+  border-radius: var(--r-full);
+  background: var(--c-success);
+  transition: width 0.4s ease;
+}
+
+.pf-goal-task-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--c-border) 20%, transparent);
+  transition: opacity 0.2s;
+}
+
+.pf-goal-task-row:last-of-type {
+  border-bottom: none;
+}
+
+.pf-goal-task-row--done {
+  opacity: 0.6;
+}
+
+.pf-goal-task__checkbox {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.15rem;
+  accent-color: var(--c-success);
+  cursor: pointer;
+}
+
+.pf-goal-task__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.pf-goal-task__label {
+  display: block;
+  font-size: var(--f-sm);
+  color: var(--c-text);
+}
+
+.pf-goal-task-row--done .pf-goal-task__label {
+  text-decoration: line-through;
+  color: var(--c-text-3);
+}
+
+.pf-goal-task__meta {
+  display: block;
+  font-size: var(--f-xs);
+  color: var(--c-text-3);
+  margin-top: 0.1rem;
+}
+
+.pf-goal-task__row-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  margin-left: auto;
+}
+
+.pf-goal-task__action-btn {
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-1);
+  border-radius: var(--r-sm);
+  color: var(--c-text-3);
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s;
+}
+
+.pf-goal-task-row:hover .pf-goal-task__action-btn {
+  opacity: 1;
+}
+
+.pf-goal-task__action-btn:hover {
+  color: var(--c-accent);
+}
+
+.pf-goal-task__action-btn--delete:hover {
+  color: var(--c-error);
+}
+
+.pf-goal-task-row--editing {
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  align-items: flex-start;
+}
+
+/* ── Contacts panel ──────────────────────────────────────── */
+
+.pf-goal-contact {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--c-border) 20%, transparent);
+}
+
+.pf-goal-contact:last-of-type {
+  border-bottom: none;
+}
+
+.pf-goal-contact__avatar {
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-full);
+  background: var(--c-accent-bg);
+  color: var(--c-accent);
+  font-size: var(--f-xs);
+  font-weight: 700;
+}
+
+.pf-goal-contact__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.pf-goal-contact__name {
+  display: block;
+  font-size: var(--f-sm);
+  font-weight: 600;
+  color: var(--c-text);
+}
+
+.pf-goal-contact__role,
+.pf-goal-contact__phone {
+  display: block;
+  font-size: var(--f-xs);
+  color: var(--c-text-3);
+}
+
+.pf-goal-contact__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  margin-left: auto;
+}
+
+.pf-goal-contact__action-btn {
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-1);
+  border-radius: var(--r-sm);
+  color: var(--c-text-3);
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s;
+}
+
+.pf-goal-contact:hover .pf-goal-contact__action-btn {
+  opacity: 1;
+}
+
+.pf-goal-contact__action-btn:hover {
+  color: var(--c-accent);
+}
+
+.pf-goal-contact__action-btn--delete:hover {
+  color: var(--c-error);
+}
+
+.pf-goal-contact--editing {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--sp-2);
+}
+
+/* ── Key info grid ───────────────────────────────────────── */
+
+.pf-goal-keyinfo-grid {
+  display: grid;
+  gap: var(--sp-1) 0;
+  margin: 0;
+}
+
+.pf-goal-keyinfo-grid__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: var(--sp-2);
+  align-items: start;
+  padding: var(--sp-1) 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--c-border) 15%, transparent);
+}
+
+.pf-goal-keyinfo__label {
+  font-size: var(--f-sm);
+  color: var(--c-text-3);
+}
+
+.pf-goal-keyinfo__value {
+  font-size: var(--f-sm);
+  font-weight: 500;
+  color: var(--c-text);
+  margin: 0;
+}
+
+.pf-goal-keyinfo__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.pf-goal-keyinfo__action-btn {
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-1);
+  border-radius: var(--r-sm);
+  color: var(--c-text-3);
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s;
+}
+
+.pf-goal-keyinfo-grid__row:hover .pf-goal-keyinfo__action-btn {
+  opacity: 1;
+}
+
+.pf-goal-keyinfo__action-btn:hover {
+  color: var(--c-accent);
+}
+
+.pf-goal-keyinfo__action-btn--delete:hover {
+  color: var(--c-error);
+}
+
+.pf-goal-keyinfo-grid__row--editing {
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-2);
+}
+
+/* ── Experience panel ────────────────────────────────────── */
+
+.pf-goal-exp__item {
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--c-border) 20%, transparent);
+}
+
+.pf-goal-exp__item:last-of-type {
+  border-bottom: none;
+}
+
+.pf-goal-exp__date-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sp-1);
+}
+
+.pf-goal-exp__date {
+  font-size: var(--f-2xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-text-3);
+}
+
+.pf-goal-exp__entry {
+  margin: 0;
+  font-size: var(--f-sm);
+  line-height: 1.6;
+  color: var(--c-text);
+  white-space: pre-wrap;
+}
+
+.pf-goal-exp__actions {
+  display: flex;
+  gap: var(--sp-1);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.pf-goal-exp__item:hover .pf-goal-exp__actions {
+  opacity: 1;
+}
+
+.pf-goal-exp__action-btn {
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--r-sm);
+  color: var(--c-text-3);
+  transition: background 0.15s, color 0.15s;
+}
+
+.pf-goal-exp__action-btn:hover {
+  background: color-mix(in srgb, var(--c-accent) 10%, transparent);
+  color: var(--c-accent);
+}
+
+.pf-goal-exp__action-btn--delete:hover {
+  background: color-mix(in srgb, var(--c-error) 10%, transparent);
+  color: var(--c-error);
+}
+
+.pf-goal-exp__item--editing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.pf-goal-exp__edit-label {
+  font-size: var(--f-2xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--c-text-3);
+}
+
+.pf-goal-exp__textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 4rem;
+}
+
+/* ── Add form ────────────────────────────────────────────── */
+
+.pf-goal-add-form {
+  border-top: 1px dashed color-mix(in srgb, var(--c-border) 50%, transparent);
+  padding-top: var(--sp-3);
+  margin-top: var(--sp-2);
+}
+
+.pf-goal-add-form__grid {
+  display: grid;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
+
+.pf-goal-add-form__grid--spend {
+  grid-template-columns: 1fr 1fr;
+}
+
+.pf-goal-add-form__grid--task {
+  grid-template-columns: 1fr auto;
+}
+
+.pf-goal-add-form__grid--contact {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+.pf-goal-add-form__grid--keyinfo {
+  grid-template-columns: 1fr 1fr;
+}
+
+.pf-goal-add-form__grid--exp {
+  grid-template-columns: auto 1fr;
+}
+
+@media (max-width: 40rem) {
+  .pf-goal-add-form__grid--spend,
+  .pf-goal-add-form__grid--task,
+  .pf-goal-add-form__grid--contact,
+  .pf-goal-add-form__grid--keyinfo,
+  .pf-goal-add-form__grid--exp {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pf-goal-add-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+}
+
+/* ── GoalRow link navigation ─────────────────────────────── */
+
+.pf-goal-row__info--link {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.pf-goal-row__info--link:hover .pf-goal-row__name {
+  color: var(--c-accent);
+  text-decoration: underline;
+}

@@ -1,0 +1,57 @@
+// Atom-level typography variants (MUI-inspired roles, mapped to pf scale).
+@use "./typography" as *;
+
+@mixin text-heading-3 {
+  font-size: var(--pf-font-size-lg);
+  font-weight: var(--pf-font-weight-semibold);
+  line-height: var(--pf-line-height-tight);
+  letter-spacing: var(--pf-letter-spacing-tight);
+}
+
+@mixin text-heading-4 {
+  font-size: var(--pf-font-size-md);
+  font-weight: var(--pf-font-weight-semibold);
+  line-height: var(--pf-line-height-tight);
+  letter-spacing: var(--pf-letter-spacing-normal);
+}
+
+@mixin text-heading-5 {
+  font-size: var(--pf-font-size-sm);
+  font-weight: var(--pf-font-weight-semibold);
+  line-height: var(--pf-line-height-body);
+  letter-spacing: var(--pf-letter-spacing-normal);
+}
+
+@mixin text-heading-6 {
+  font-size: var(--pf-font-size-xs);
+  font-weight: var(--pf-font-weight-semibold);
+  line-height: var(--pf-line-height-body);
+  letter-spacing: var(--pf-letter-spacing-wide);
+}
+
+@mixin text-subtitle-1 {
+  font-size: var(--pf-font-size-md);
+  font-weight: var(--pf-font-weight-medium);
+  line-height: var(--pf-line-height-body);
+  letter-spacing: var(--pf-letter-spacing-normal);
+}
+
+@mixin text-subtitle-2 {
+  font-size: var(--pf-font-size-sm);
+  font-weight: var(--pf-font-weight-medium);
+  line-height: var(--pf-line-height-body);
+  letter-spacing: var(--pf-letter-spacing-normal);
+}
+
+@mixin text-body-1 {
+  @include text-body;
+}
+
+@mixin text-body-2 {
+  @include text-lead;
+}
+
+@mixin text-overline {
+  @include text-label;
+  text-transform: uppercase;
+}

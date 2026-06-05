@@ -1,0 +1,23 @@
+@use "./tokens" as *;
+
+.pf-separator {
+  flex-shrink: 0;
+  border: none;
+  margin: 0;
+  background-color: $color-border;
+
+  &:not(.pf-separator--vertical) {
+    display: block;
+    width: 100%;
+    height: 1px;
+  }
+
+  &--vertical {
+    display: inline-block;
+    width: 1px;
+    min-height: 1.25rem;
+    height: 100%;
+    align-self: stretch;
+    vertical-align: middle;
+  }
+}

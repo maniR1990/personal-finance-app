@@ -1,0 +1,61 @@
+@use "sass:map";
+@use "./palettes" as *;
+
+@function theme-map($palette) {
+  @return (
+    bg-base: map.get($palette, bg-base),
+    bg-surface: map.get($palette, bg-surface),
+    text-primary: map.get($palette, text-primary),
+    text-muted: map.get($palette, accent-muted),
+    accent-muted: map.get($palette, accent-muted),
+    accent: map.get($palette, accent),
+    border: map.get($palette, accent-muted),
+    focus-ring: map.get($palette, text-primary),
+    success: map.get($palette, success) or #3d6b5a,
+    error: map.get($palette, error) or #8b4a44,
+    warning: map.get($palette, warning) or #b8860b,
+  );
+}
+
+$theme-greige: theme-map($palette-greige);
+$theme-slate: theme-map($palette-slate);
+$theme-forest: theme-map($palette-forest);
+$theme-midnight: theme-map($palette-midnight);
+$theme-corporate: theme-map($palette-corporate);
+
+@mixin css-vars($tokens) {
+  @each $key, $value in $tokens {
+    --pf-color-#{$key}: #{$value};
+  }
+}
+
+@mixin theme-greige {
+  :root,
+  [data-theme="greige"] {
+    @include css-vars($theme-greige);
+  }
+}
+
+@mixin theme-slate {
+  [data-theme="slate"] {
+    @include css-vars($theme-slate);
+  }
+}
+
+@mixin theme-forest {
+  [data-theme="forest"] {
+    @include css-vars($theme-forest);
+  }
+}
+
+@mixin theme-midnight {
+  [data-theme="midnight"] {
+    @include css-vars($theme-midnight);
+  }
+}
+
+@mixin theme-corporate {
+  [data-theme="corporate"] {
+    @include css-vars($theme-corporate);
+  }
+}

@@ -1,0 +1,74 @@
+@use "./tokens" as *;
+@use "./typography" as *;
+
+.pf-accordion {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  background-color: $color-bg-surface;
+  overflow: hidden;
+}
+
+.pf-accordion__item {
+  border-bottom: 1px solid $color-border;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  .pf-accordion {
+    margin-top: $space-2;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+    background-color: $color-bg-base;
+  }
+}
+
+.pf-accordion__trigger {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
+  padding: $space-3 $space-4;
+  border: none;
+  background: transparent;
+  color: $color-text-primary;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  @include text-label;
+
+  &:hover {
+    background-color: $color-bg-base;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $color-focus-ring;
+    outline-offset: -2px;
+  }
+}
+
+.pf-accordion__trigger-inner {
+  flex: 1;
+  min-width: 0;
+}
+
+.pf-accordion__chevron {
+  flex-shrink: 0;
+  line-height: 0;
+  color: $color-text-muted;
+}
+
+.pf-accordion__panel {
+  &[hidden] {
+    display: none;
+  }
+}
+
+.pf-accordion__panel-inner {
+  padding: 0 $space-4 $space-4;
+  @include text-body;
+  color: $color-text-primary;
+}

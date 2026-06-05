@@ -1,0 +1,11 @@
+// Stacking order for overlays (dropdown < dialog)
+:root {
+  --pf-z-table-sticky: 1;
+  --pf-z-dropdown: 1000;
+  /** Inline info / hover-card panels (portaled so they sit above dense UI and dialogs) */
+  --pf-z-hover-hint: 1102;
+  --pf-z-overlay: 1100;
+  --pf-z-dialog: 1101;
+  /** Toasts (Sonner) — above dialogs so save feedback is always visible */
+  --pf-z-toast: 12000;
+}

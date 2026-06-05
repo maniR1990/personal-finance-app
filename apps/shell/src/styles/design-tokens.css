@@ -1,0 +1,79 @@
+/* ═══════════════════════════════════════════════════════════
+   Design token aliases
+   --f-* type scale (14 px root) · --c-* semantic colors
+   --sp-* spacing · --r-* radius · --sh-* shadows
+
+   All --c-* tokens delegate to --pf-color-* so every platform
+   theme (greige, slate, forest, midnight, corporate) keeps working.
+   ═══════════════════════════════════════════════════════════ */
+
+:root,
+[data-theme] {
+  /* ── Type scale ──────────────────────────────────────────── */
+  --f-2xs:  0.625rem;   /*  8.75 px — micro labels, chip text    */
+  --f-xs:   0.75rem;    /* 10.5 px  — overlines, status badges   */
+  --f-sm:   0.875rem;   /* 12.25 px — captions, secondary info   */
+  --f-ui:   0.9375rem;  /* 13.1 px  — nav items, form labels     */
+  --f-base: 1rem;       /* 14 px    — body text                  */
+  --f-lg:   1.125rem;   /* 15.75 px — card titles, section heads */
+  --f-xl:   1.375rem;   /* 19.25 px — dialog titles              */
+  --f-2xl:  1.75rem;    /* 24.5 px  — section headings           */
+  --f-3xl:  2.25rem;    /* 31.5 px  — primary metric values      */
+  --f-4xl:  2.875rem;   /* 40.25 px — hero balance               */
+  --f-hero: 3.5rem;     /* 49 px    — full-page hero number       */
+
+  /* ── Color — surface hierarchy ──────────────────────────── */
+  --c-bg:     var(--pf-color-bg-base);
+  --c-surf:   var(--pf-color-bg-surface);
+  --c-surf-2: color-mix(in srgb, var(--pf-color-border) 55%, var(--pf-color-bg-surface));
+
+  /* ── Color — text ────────────────────────────────────────── */
+  --c-text:   var(--pf-color-text-primary);
+  --c-text-2: color-mix(in srgb, var(--pf-color-text-primary) 65%, var(--pf-color-text-muted));
+  --c-text-3: var(--pf-color-text-muted);
+
+  /* ── Color — interactive ─────────────────────────────────── */
+  --c-border:     var(--pf-color-border);
+  --c-accent:     var(--pf-color-accent);
+  --c-accent-bg:  color-mix(in srgb, var(--pf-color-accent) 10%, transparent);
+
+  /* ── Color — semantic ────────────────────────────────────── */
+  --c-success:    var(--pf-color-success);
+  --c-success-bg: color-mix(in srgb, var(--pf-color-success) 12%, transparent);
+  --c-warning:    var(--pf-color-warning, #b8860b);
+  --c-warning-bg: color-mix(in srgb, var(--pf-color-warning, #f59e0b) 14%, transparent);
+  --c-error:      var(--pf-color-error, #ef4444);
+  --c-error-bg:   color-mix(in srgb, var(--pf-color-error, #ef4444) 12%, transparent);
+
+  /* ── Spacing scale (4 px grid, rem at 14 px root) ────────── */
+  --sp-1:  0.25rem;   /*  3.5 → 4 px  */
+  --sp-2:  0.5rem;    /*  7   → 8 px  */
+  --sp-3:  0.75rem;   /* 10.5 → 12 px */
+  --sp-4:  1rem;      /* 14   → 16 px */
+  --sp-5:  1.25rem;   /* 17.5 → 20 px */
+  --sp-6:  1.5rem;    /* 21   → 24 px */
+  --sp-8:  2rem;      /* 28   → 32 px */
+  --sp-10: 2.5rem;    /* 35   → 40 px */
+  --sp-12: 3rem;      /* 42   → 48 px */
+  --sp-16: 4rem;      /* 56   → 64 px */
+
+  /* ── Border radius ───────────────────────────────────────── */
+  --r-xs:   4px;
+  --r-sm:   6px;
+  --r-md:   8px;
+  --r-lg:   12px;
+  --r-xl:   16px;
+  --r-full: 9999px;
+
+  /* ── Legacy token aliases (map non-standard names used in older CSS) ── */
+  --pf-color-bg-canvas:      var(--c-bg);
+  --pf-color-primary:        var(--c-accent);
+  --pf-color-surface:        var(--c-surf);
+  --pf-color-surface-2:      var(--c-surf-2);
+  --pf-color-text-secondary: var(--c-text-2);
+
+  /* ── Shadows ─────────────────────────────────────────────── */
+  --sh-sm: 0 1px 4px rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.04);
+  --sh-md: 0 4px 12px rgb(0 0 0 / 0.08), 0 2px 4px -1px rgb(0 0 0 / 0.05);
+  --sh-lg: 0 8px 24px rgb(0 0 0 / 0.10), 0 4px 8px -2px rgb(0 0 0 / 0.06);
+}

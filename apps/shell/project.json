@@ -1,0 +1,59 @@
+{
+  "name": "shell",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/shell/src",
+  "projectType": "application",
+  "tags": ["type:app", "scope:shell"],
+  "// targets": "Explicit targets; avoids plugin inference overlap in minimal monorepo",
+  "targets": {
+    "build": {
+      "executor": "@nx/next:build",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "outputPath": "dist/apps/shell"
+      },
+      "configurations": {
+        "development": {
+          "outputPath": "dist/apps/shell"
+        },
+        "production": {}
+      }
+    },
+    "dev": {
+      "continuous": true,
+      "executor": "@nx/next:server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "shell:build",
+        "dev": true,
+        "port": 3000,
+        "turbo": true
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "shell:build:development",
+          "dev": true
+        },
+        "production": {
+          "buildTarget": "shell:build:production",
+          "dev": false
+        }
+      }
+    },
+    "start": {
+      "continuous": true,
+      "executor": "@nx/next:server",
+      "options": {
+        "buildTarget": "shell:build:production",
+        "dev": false
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc -p apps/shell/tsconfig.json --noEmit"
+      }
+    }
+  }
+}

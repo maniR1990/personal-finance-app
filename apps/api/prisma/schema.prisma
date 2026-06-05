@@ -1,0 +1,254 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+// —— Enums (match domain diagram) ——
+
+enum AccountType {
+  CASH
+  SAVINGS
+  CREDIT_CARD
+  DEMAT
+  COUPON_CARD
+}
+
+enum RolloverPolicy {
+  DISCARD
+  CARRY_FORWARD
+}
+
+enum BudgetCategoryType {
+  EXPENSE
+  SINKING_FUND
+  INVESTMENT
+}
+
+enum BudgetItemStatus {
+  DRAFT
+  ACTIVE
+  COMPLETED
+  ABANDONED
+  FAILED
+}
+
+enum TransactionType {
+  EXPENSE
+  INCOME
+  TRANSFER
+  RECONCILIATION
+}
+
+enum BillingFrequency {
+  MONTHLY
+  EVERY_TWO_MONTHS
+  QUARTERLY
+  HALF_YEARLY
+  ANNUAL
+}
+
+// —— Embedded sub-documents (MonthlyPlan aggregate) ——
+
+type ExpenseGroup {
+  id            String @map("_id") @db.ObjectId
+  name          String
+  plannedAmount Float
+}
+
+type BillingSchedule {
+  frequency       BillingFrequency
+  dayOfMonth      Int
+  anchorMonth     Int?
+  billingAmount   Float
+  isAutoDebit     Boolean          @default(false)
+  gracePeriodDays Int              @default(0)
+}
+
+type BudgetItem {
+  id              String           @map("_id") @db.ObjectId
+  name            String
+  plannedAmount   Float
+  frequency       String
+  isAuto          Boolean
+  targetAmount    Float?
+  targetDate      DateTime?
+  // Accumulated savings for SINKING_FUND goals; null for regular expense items
+  currentAmount   Float?
+  status          BudgetItemStatus
+  notes           String?
+  expenseGroups   ExpenseGroup[]
+  billingSchedule BillingSchedule?
+  // Which account funds this budget item (null = default bank account)
+  fundedByAccountId String? @db.ObjectId
+}
+
+type BudgetCategory {
+  id                  String             @map("_id") @db.ObjectId
+  name                String
+  type                BudgetCategoryType
+  carryForwardBalance Float              @default(0)
+  items               BudgetItem[]
+}
+
+// —— Sweep audit log (append-only; undo marks undoneAt, never deletes) ——
+
+type SweepBreakdownItem {
+  itemId   String
+  itemName String
+  amount   Float
+}
+
+type SweepLogEntry {
+  id              String
+  sweptAt         DateTime
+  undoneAt        DateTime?
+  totalSwept      Float
+  destinationType String
+  destinationId   String?
+  destinationName String?
+  breakdown       SweepBreakdownItem[]
+}
+
+// —— Category template sub-document ——
+
+type CategoryItemGroupDefault {
+  id            String @map("_id") @db.ObjectId
+  name          String
+  plannedAmount Float
+}
+
+type CategoryItemDefault {
+  id            String                      @map("_id") @db.ObjectId
+  name          String
+  plannedAmount Float
+  sortOrder     Int                         @default(0)
+  expenseGroups CategoryItemGroupDefault[]
+}
+
+// —— Root collections ——
+
+/// Master catalog of budget category definitions. MonthlyPlan embeds snapshot
+/// copies; templates drive seeding of new months and UI category management.
+model CategoryTemplate {
+  id           String                @id @default(auto()) @map("_id") @db.ObjectId
+  slug         String                @unique
+  name         String
+  type         BudgetCategoryType
+  sortOrder    Int                   @default(0)
+  isArchived   Boolean               @default(false)
+  defaultItems CategoryItemDefault[]
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+
+  @@map("category_templates")
+}
+
+/// Month bucket, e.g. `_id: "May-2026"`. Categories are embedded arrays.
+model MonthlyPlan {
+  id           String           @id @map("_id")
+  totalIncome  Float
+  totalExpense Float
+  isAudited    Boolean          @default(false)
+  categories   BudgetCategory[]
+  sweepLogs    SweepLogEntry[]
+  transactions Transaction[]
+
+  @@map("monthly_plans")
+}
+
+model Account {
+  id               String         @id @default(auto()) @map("_id") @db.ObjectId
+  name             String
+  type             AccountType
+  currentBalance   Float          @default(0)
+  lastReconciledAt DateTime?
+  rolloverPolicy   RolloverPolicy @default(CARRY_FORWARD)
+  createdAt        DateTime       @default(now())
+
+  sourceTransactions      Transaction[] @relation("TransactionSourceAccount")
+  destinationTransactions Transaction[] @relation("TransactionDestinationAccount")
+
+  @@map("accounts")
+}
+
+model Transaction {
+  id                     String          @id @default(auto()) @map("_id") @db.ObjectId
+  sourceAccountId        String?         @db.ObjectId
+  destinationAccountId   String?         @db.ObjectId
+  planMonthYear          String
+  budgetItemId           String?         @db.ObjectId
+  budgetCategoryId       String?         @db.ObjectId
+  expenseGroupId         String?         @db.ObjectId
+  type                   TransactionType
+  description            String
+  merchantPayee          String?
+  amount                 Float
+  entryDate              DateTime
+  createdAt              DateTime        @default(now())
+
+  sourceAccount      Account?    @relation("TransactionSourceAccount", fields: [sourceAccountId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  destinationAccount Account?    @relation("TransactionDestinationAccount", fields: [destinationAccountId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  monthlyPlan        MonthlyPlan @relation(fields: [planMonthYear], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([planMonthYear])
+  @@index([sourceAccountId])
+  @@index([destinationAccountId])
+  @@map("transactions")
+}
+
+// —— Goal Detail (on-demand rich content per BudgetItem goal) ——
+
+model GoalDetail {
+  id          String           @id @default(auto()) @map("_id") @db.ObjectId
+  itemId      String           @unique
+  description String?
+  lineItems   GoalLineItem[]
+  tasks       GoalTask[]
+  contacts    GoalContact[]
+  keyInfo     GoalKeyInfo[]
+  experience  GoalExperience[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@map("goal_details")
+}
+
+type GoalLineItem {
+  id            String
+  name          String
+  notes         String?
+  plannedAmount Float
+  actualAmount  Float?
+}
+
+type GoalTask {
+  id      String
+  task    String
+  dueDate String?
+  done    Boolean @default(false)
+  doneAt  String?
+}
+
+type GoalContact {
+  id    String
+  name  String
+  role  String?
+  phone String?
+}
+
+type GoalKeyInfo {
+  id    String
+  label String
+  value String
+}
+
+type GoalExperience {
+  id    String
+  date  String
+  entry String
+}

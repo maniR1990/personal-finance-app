@@ -1,0 +1,491 @@
+@use "./tokens" as *;
+
+// —— Radio group ——
+.pf-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+
+  &__legend {
+    @include text-label;
+    color: $color-text-primary;
+    padding: 0;
+    margin-bottom: $space-1;
+  }
+
+  &__helper {
+    @include text-caption;
+    color: $color-text-muted;
+    margin-top: $space-1;
+
+    &--error {
+      color: $color-error;
+    }
+  }
+
+  &--error .pf-radio__control {
+    border-color: $color-error;
+  }
+
+  &--horizontal {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: $space-4;
+  }
+}
+
+.pf-radio {
+  &__label-wrap {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: $space-2;
+    cursor: pointer;
+  }
+
+  &__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  &__control {
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.15em;
+    border: 1px solid $color-border;
+    border-radius: 50%;
+    background-color: $color-bg-base;
+    transition:
+      border-color 120ms ease,
+      box-shadow 120ms ease;
+
+    &::after {
+      content: "";
+      display: block;
+      width: 0.5rem;
+      height: 0.5rem;
+      margin: 0.1875rem;
+      border-radius: 50%;
+      background-color: $color-text-primary;
+      transform: scale(0);
+      transition: transform 120ms ease;
+    }
+  }
+
+  &__input:checked + &__control::after {
+    transform: scale(1);
+  }
+
+  &__input:focus-visible + &__control {
+    outline: 2px solid $color-focus-ring;
+    outline-offset: 2px;
+  }
+
+  &__input:disabled + &__control {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &__label {
+    @include text-body;
+    color: $color-text-primary;
+  }
+
+  &--disabled &__label-wrap {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+}
+
+// —— Dropdown menu (Radix portal) ——
+.pf-dropdown-menu {
+  &__content {
+    z-index: var(--pf-z-dropdown);
+    min-width: 10rem;
+    padding: $space-1;
+    background-color: $color-bg-surface;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+    animation: pf-dropdown-in 120ms ease;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    width: 100%;
+    padding: $space-2 $space-3;
+    border: none;
+    border-radius: $radius-sm;
+    background: transparent;
+    font: inherit;
+    color: $color-text-primary;
+    text-align: left;
+    cursor: pointer;
+    outline: none;
+
+    &:focus-visible {
+      background-color: $color-bg-base;
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    &--destructive {
+      color: $color-error;
+    }
+  }
+
+  &__label {
+    @include text-caption;
+    color: $color-text-muted;
+    padding: $space-2 $space-3 $space-1;
+  }
+
+  &__separator {
+    height: 1px;
+    margin: $space-1 0;
+    background-color: $color-border;
+  }
+}
+
+@keyframes pf-dropdown-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pf-dropdown-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+// —— Dialog (Radix portal) ——
+.pf-dialog {
+  &__overlay {
+    z-index: var(--pf-z-overlay);
+    position: fixed;
+    inset: 0;
+    background-color: rgb(0 0 0 / 40%);
+    animation: pf-dialog-overlay-in 160ms ease;
+  }
+
+  &__content {
+    z-index: var(--pf-z-dialog);
+    position: fixed;
+    display: flex;
+    flex-direction: column;
+    max-height: min(90vh, 100dvh);
+    background-color: $color-bg-surface;
+    border: 1px solid $color-border;
+    color: $color-text-primary;
+    box-shadow: 0 16px 48px rgb(0 0 0 / 16%);
+    animation: pf-dialog-content-in 200ms ease;
+
+    // Mobile: bottom sheet
+    inset: auto 0 0;
+    width: 100%;
+    border-radius: $radius-lg $radius-lg 0 0;
+    padding: $space-4 $space-4 calc($space-4 + env(safe-area-inset-bottom, 0px));
+
+    @media (min-width: 40rem) {
+      inset: 50% auto auto 50%;
+      transform: translate(-50%, -50%);
+      width: min(28rem, calc(100vw - 2rem));
+      border-radius: $radius-lg;
+      padding: $space-5;
+    }
+  }
+
+  &__header {
+    display: flex;
+    flex-direction: column;
+    gap: $space-1;
+    margin-bottom: $space-4;
+    padding-right: $space-6;
+  }
+
+  &__headline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-2;
+  }
+
+  &__info-hover {
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  &__title {
+    margin: 0;
+    @include text-heading-2;
+    color: $color-text-primary;
+  }
+
+  &__description {
+    margin: 0;
+    @include text-lead;
+    color: $color-text-muted;
+  }
+
+  &__body {
+    flex: 1;
+    overflow-y: auto;
+    @include text-body;
+  }
+
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: $space-2;
+    margin-top: $space-4;
+    padding-top: $space-3;
+    border-top: 1px solid $color-border;
+  }
+
+  &__close {
+    position: absolute;
+    top: $space-3;
+    right: $space-3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: none;
+    border-radius: $radius-sm;
+    background: transparent;
+    color: $color-text-muted;
+    cursor: pointer;
+
+    &:hover {
+      background-color: $color-bg-base;
+      color: $color-text-primary;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $color-focus-ring;
+      outline-offset: 2px;
+    }
+
+    @media (min-width: 40rem) {
+      top: $space-4;
+      right: $space-4;
+    }
+  }
+}
+
+// —— GoalDatePicker ——
+.pf-goal-date-picker {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+.pf-goal-date-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+}
+
+.pf-goal-date-chip {
+  padding: $space-1 $space-3;
+  font: inherit;
+  @include text-label;
+  color: $color-text-muted;
+  background-color: $color-bg-surface;
+  border: 1.5px solid $color-border;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    background-color 0.15s ease;
+
+  &:hover:not(.pf-goal-date-chip--active) {
+    border-color: $color-text-primary;
+    color: $color-text-primary;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $color-focus-ring;
+    outline-offset: 2px;
+  }
+
+  &--active {
+    color: $color-bg-base;
+    background-color: $color-text-primary;
+    border-color: $color-text-primary;
+  }
+}
+
+.pf-goal-date-scroller {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  border: 1.5px solid $color-border;
+  border-radius: $radius-md;
+  overflow: hidden;
+  background-color: $color-bg-surface;
+
+  &__cols {
+    display: flex;
+    height: 9rem;
+  }
+
+  &__col {
+    flex: 1;
+    overflow-y: scroll;
+    scroll-snap-type: y mandatory;
+    list-style: none;
+    margin: 0;
+    padding: 2.5rem 0; // top/bottom padding lets edge items center into view
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  &__divider {
+    width: 1px;
+    margin: $space-2 0;
+    background-color: $color-border;
+    flex-shrink: 0;
+  }
+
+  &__item {
+    scroll-snap-align: center;
+    padding: $space-2 $space-3;
+    @include text-body;
+    color: $color-text-muted;
+    text-align: center;
+    cursor: pointer;
+    border-radius: $radius-sm;
+    transition: color 0.1s ease, font-weight 0.1s ease;
+
+    &:hover {
+      color: $color-text-primary;
+    }
+
+    &--selected {
+      color: $color-text-primary;
+      font-weight: 600;
+    }
+  }
+
+  &__confirm {
+    width: 100%;
+    padding: $space-2 $space-3;
+    font: inherit;
+    @include text-label;
+    color: $color-bg-base;
+    background-color: $color-text-primary;
+    border: none;
+    border-top: 1px solid $color-border;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+
+    &:hover {
+      opacity: 0.88;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $color-focus-ring;
+      outline-offset: -2px;
+    }
+  }
+}
+
+.pf-goal-date-selected {
+  margin: 0;
+  @include text-caption;
+  color: $color-text-muted;
+}
+
+// Table row actions sit above sticky headers, below dialogs
+.pf-table-action-menu {
+  position: relative;
+  z-index: calc(var(--pf-z-table-sticky) + 1);
+}
+
+@keyframes pf-dialog-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pf-dialog-overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes pf-dialog-content-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pf-dialog-content-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (min-width: 40rem) {
+  @keyframes pf-dialog-content-in {
+    from {
+      opacity: 0;
+      transform: translate(-50%, -48%) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+  }
+}

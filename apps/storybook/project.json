@@ -1,0 +1,25 @@
+{
+  "name": "storybook",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/storybook",
+  "projectType": "application",
+  "tags": ["type:app", "scope:storybook"],
+  "targets": {
+    "storybook": {
+      "continuous": true,
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm exec storybook dev -p 6006",
+        "cwd": "apps/storybook"
+      }
+    },
+    "build-storybook": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/apps/storybook/dist/storybook"],
+      "options": {
+        "command": "pnpm exec storybook build -o dist/storybook",
+        "cwd": "apps/storybook"
+      }
+    }
+  }
+}

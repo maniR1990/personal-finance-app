@@ -1,0 +1,26 @@
+@forward "./typography";
+@use "./typography" as *;
+
+// Layout & shape (typography lives in _typography.scss)
+$space-1: 0.25rem;
+$space-2: 0.5rem;
+$space-3: 0.75rem;
+$space-4: 1rem;
+$space-5: 1.5rem;
+$space-6: 2rem;
+
+$radius-sm: 4px;
+$radius-md: 8px;
+$radius-lg: 12px;
+
+// SCSS aliases → CSS custom properties (default theme must be on :root)
+$color-bg-base: var(--pf-color-bg-base);
+$color-bg-surface: var(--pf-color-bg-surface);
+$color-text-primary: var(--pf-color-text-primary);
+$color-text-muted: var(--pf-color-text-muted);
+$color-accent-muted: var(--pf-color-accent-muted);
+$color-accent: var(--pf-color-accent);
+$color-border: var(--pf-color-border);
+$color-focus-ring: var(--pf-color-focus-ring);
+$color-success: var(--pf-color-success);
+$color-error: var(--pf-color-error);

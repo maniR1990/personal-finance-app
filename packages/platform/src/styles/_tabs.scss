@@ -1,0 +1,75 @@
+@use "./tokens" as *;
+@use "./typography" as *;
+
+.pf-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  width: 100%;
+}
+
+.pf-tabs__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-1;
+  padding: $space-1;
+  border-radius: $radius-md;
+  background-color: $color-bg-base;
+  border: 1px solid $color-border;
+
+  &--vertical {
+    flex-direction: column;
+    align-items: stretch;
+    max-width: 12rem;
+  }
+}
+
+.pf-tabs__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: $space-2 $space-3;
+  border: 1px solid transparent;
+  border-radius: $radius-sm;
+  background: transparent;
+  color: $color-text-muted;
+  font: inherit;
+  cursor: pointer;
+  @include text-label;
+
+  &:hover:not(:disabled) {
+    color: $color-text-primary;
+    background-color: rgb(0 0 0 / 4%);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &--selected {
+    color: $color-text-primary;
+    background-color: $color-bg-surface;
+    border-color: $color-border;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 6%);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $color-focus-ring;
+    outline-offset: 2px;
+  }
+}
+
+.pf-tabs__trigger-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+}
+
+.pf-tabs__panel {
+  padding: $space-3 0 0;
+  @include text-body;
+  color: $color-text-primary;
+  outline: none;
+}

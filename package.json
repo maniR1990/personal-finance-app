@@ -1,0 +1,40 @@
+{
+  "name": "personalfinance",
+  "private": true,
+  "packageManager": "pnpm@9.15.4",
+  "scripts": {
+    "setup": "node tools/setup.mjs",
+    "dev": "nx run shell:dev",
+    "dev:api": "nx run api:serve",
+    "predev:api": "pnpm install",
+    "predev:stack": "node tools/setup.mjs && pnpm install && pnpm --filter @personalfinance/api db:generate",
+    "dev:stack": "concurrently -k -n api,shell -c blue,green \"pnpm dev:api\" \"pnpm dev\"",
+    "db:push": "pnpm --filter @personalfinance/api db:push",
+    "boundaries": "depcruise apps packages --config dependency-cruiser.config.mjs",
+    "test": "nx run core:test",
+    "test:api": "pnpm --filter @personalfinance/api test",
+    "test:api:smoke": "node apps/api/scripts/api-smoke-test.mjs",
+    "test:dashboard-smoke": "node apps/shell/scripts/dashboard-proxy-smoke.mjs",
+    "seed:api": "node apps/api/scripts/seed-smoke.mjs",
+    "check": "pnpm lint && pnpm format:check && pnpm boundaries && pnpm test && pnpm typecheck && pnpm build:api && pnpm build",
+    "build": "nx run shell:build",
+    "build:api": "nx run api:build",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
+    "typecheck": "nx run-many -t typecheck --all",
+    "storybook": "nx run storybook:storybook",
+    "build-storybook": "nx run storybook:build-storybook"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "@nx/next": "^20.8.0",
+    "@nx/workspace": "^20.8.0",
+    "nx": "^20.8.0",
+    "concurrently": "^9.1.2",
+    "dependency-cruiser": "^16.10.0",
+    "oxfmt": "^0.15.0",
+    "typescript": "~5.7.3"
+  }
+}

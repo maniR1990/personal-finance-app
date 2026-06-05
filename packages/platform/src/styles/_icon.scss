@@ -1,0 +1,12 @@
+.pf-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+  line-height: 0;
+  color: inherit;
+
+  /* Phosphor renders SVG as root when used directly */
+  svg {
+    display: block;
+  }
+}

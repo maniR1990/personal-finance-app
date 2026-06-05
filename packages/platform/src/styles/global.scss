@@ -1,0 +1,21 @@
+@use "./layers";
+@use "./typography" as typo;
+@use "./themes";
+@use "./foundation";
+@use "./components";
+
+:root {
+  @include typo.root-typography-vars;
+}
+
+// Bridge Geist next/font variables (on <html>) into design-system tokens
+html {
+  --pf-font-sans: var(--font-geist-sans);
+  --pf-font-mono: var(--font-geist-mono);
+}
+
+@include themes.theme-greige;
+@include themes.theme-slate;
+@include themes.theme-forest;
+@include themes.theme-midnight;
+@include themes.theme-corporate;

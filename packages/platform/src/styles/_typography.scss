@@ -1,0 +1,151 @@
+// Typography tokens — 14px root; families wired from shell via --pf-font-sans / --pf-font-mono.
+
+$font-size-root: 14px;
+
+// Fallback stacks until Next/font sets --pf-font-* on :root
+$font-sans-fallback: ui-sans-serif, system-ui, sans-serif;
+$font-mono-fallback: ui-monospace, "Cascadia Code", "Segoe UI Mono", monospace;
+
+// Modular scale (rem relative to 14px html)
+$font-size-xs: 0.75rem; // ~10.5px
+$font-size-sm: 0.875rem; // ~12.25px
+$font-size-md: 1rem; // 14px
+$font-size-lg: 1.25rem; // ~17.5px
+$font-size-xl: 1.5rem; // 21px
+$font-size-2xl: 2rem; // 28px  — primary metrics
+$font-size-3xl: 2.5rem; // 35px  — hero balance card
+
+$line-height-tight: 1.25;
+$line-height-body: 1.5;
+$line-height-relaxed: 1.625;
+
+$letter-spacing-tight: -0.02em;
+$letter-spacing-normal: 0;
+$letter-spacing-wide: 0.04em;
+
+$font-weight-normal: 400;
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+
+// Geist (`geist` package) sets --font-geist-sans / --font-geist-mono on <html> via shell layout.
+// --pf-font-* mirrors them for the design system when both are present.
+$font-sans: var(--pf-font-sans, var(--font-geist-sans, #{$font-sans-fallback}));
+$font-mono: var(--pf-font-mono, var(--font-geist-mono, #{$font-mono-fallback}));
+
+@mixin root-typography-vars {
+  --pf-font-size-xs: #{$font-size-xs};
+  --pf-font-size-sm: #{$font-size-sm};
+  --pf-font-size-md: #{$font-size-md};
+  --pf-font-size-lg: #{$font-size-lg};
+  --pf-font-size-xl: #{$font-size-xl};
+  --pf-font-size-2xl: #{$font-size-2xl};
+  --pf-font-size-3xl: #{$font-size-3xl};
+
+  --pf-line-height-tight: #{$line-height-tight};
+  --pf-line-height-body: #{$line-height-body};
+  --pf-line-height-relaxed: #{$line-height-relaxed};
+
+  --pf-letter-spacing-tight: #{$letter-spacing-tight};
+  --pf-letter-spacing-normal: #{$letter-spacing-normal};
+  --pf-letter-spacing-wide: #{$letter-spacing-wide};
+
+  --pf-font-weight-regular: #{$font-weight-normal};
+  --pf-font-weight-medium: #{$font-weight-medium};
+  --pf-font-weight-semibold: #{$font-weight-semibold};
+
+  // Semantic text roles
+  --pf-text-body-size: var(--pf-font-size-md);
+  --pf-text-body-weight: var(--pf-font-weight-regular);
+  --pf-text-body-line-height: var(--pf-line-height-body);
+  --pf-text-body-letter-spacing: var(--pf-letter-spacing-normal);
+
+  --pf-text-lead-size: var(--pf-font-size-sm);
+  --pf-text-lead-weight: var(--pf-font-weight-regular);
+  --pf-text-lead-line-height: var(--pf-line-height-relaxed);
+  --pf-text-lead-letter-spacing: var(--pf-letter-spacing-normal);
+
+  --pf-text-heading-1-size: var(--pf-font-size-xl);
+  --pf-text-heading-1-weight: var(--pf-font-weight-semibold);
+  --pf-text-heading-1-line-height: var(--pf-line-height-tight);
+  --pf-text-heading-1-letter-spacing: var(--pf-letter-spacing-tight);
+
+  --pf-text-heading-2-size: var(--pf-font-size-lg);
+  --pf-text-heading-2-weight: var(--pf-font-weight-semibold);
+  --pf-text-heading-2-line-height: var(--pf-line-height-tight);
+  --pf-text-heading-2-letter-spacing: var(--pf-letter-spacing-tight);
+
+  --pf-text-caption-size: var(--pf-font-size-xs);
+  --pf-text-caption-weight: var(--pf-font-weight-regular);
+  --pf-text-caption-line-height: var(--pf-line-height-body);
+  --pf-text-caption-letter-spacing: var(--pf-letter-spacing-normal);
+
+  --pf-text-label-size: var(--pf-font-size-sm);
+  --pf-text-label-weight: var(--pf-font-weight-medium);
+  --pf-text-label-line-height: var(--pf-line-height-body);
+  --pf-text-label-letter-spacing: var(--pf-letter-spacing-wide);
+
+  --pf-text-code-size: var(--pf-font-size-sm);
+  --pf-text-code-weight: var(--pf-font-weight-regular);
+  --pf-text-code-line-height: var(--pf-line-height-body);
+  --pf-text-code-letter-spacing: var(--pf-letter-spacing-normal);
+}
+
+@mixin text-body {
+  font-size: var(--pf-text-body-size);
+  font-weight: var(--pf-text-body-weight);
+  line-height: var(--pf-text-body-line-height);
+  letter-spacing: var(--pf-text-body-letter-spacing);
+}
+
+@mixin text-lead {
+  font-size: var(--pf-text-lead-size);
+  font-weight: var(--pf-text-lead-weight);
+  line-height: var(--pf-text-lead-line-height);
+  letter-spacing: var(--pf-text-lead-letter-spacing);
+}
+
+@mixin text-heading-1 {
+  font-size: var(--pf-text-heading-1-size);
+  font-weight: var(--pf-text-heading-1-weight);
+  line-height: var(--pf-text-heading-1-line-height);
+  letter-spacing: var(--pf-text-heading-1-letter-spacing);
+}
+
+@mixin text-heading-2 {
+  font-size: var(--pf-text-heading-2-size);
+  font-weight: var(--pf-text-heading-2-weight);
+  line-height: var(--pf-text-heading-2-line-height);
+  letter-spacing: var(--pf-text-heading-2-letter-spacing);
+}
+
+@mixin text-caption {
+  font-size: var(--pf-text-caption-size);
+  font-weight: var(--pf-text-caption-weight);
+  line-height: var(--pf-text-caption-line-height);
+  letter-spacing: var(--pf-text-caption-letter-spacing);
+}
+
+@mixin text-label {
+  font-size: var(--pf-text-label-size);
+  font-weight: var(--pf-text-label-weight);
+  line-height: var(--pf-text-label-line-height);
+  letter-spacing: var(--pf-text-label-letter-spacing);
+}
+
+@mixin text-code {
+  font-family: $font-mono;
+  font-size: var(--pf-text-code-size);
+  font-weight: var(--pf-text-code-weight);
+  line-height: var(--pf-text-code-line-height);
+  letter-spacing: var(--pf-text-code-letter-spacing);
+}
+
+/// Currency / balances — tabular figures using the UI font (no monospace clash).
+@mixin text-amount {
+  font-family: $font-sans;
+  font-size: var(--pf-font-size-md);
+  font-weight: var(--pf-font-weight-medium);
+  line-height: var(--pf-line-height-tight);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--pf-letter-spacing-normal);
+}

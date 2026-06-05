@@ -1,0 +1,348 @@
+﻿/* ═══════════════════════════════════════════════════════════
+   Monthly Routing Panel  (.pf-rp-*)
+   ═══════════════════════════════════════════════════════════ */
+
+.pf-rp {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* Centered chart at top */
+.pf-rp__chart-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 0.5rem 0 0.75rem;
+  max-width: 10rem;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* Right bars column (kept for any legacy usage) */
+.pf-rp__bars-col {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.pf-rp__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Individual bar column */
+.pf-rp__bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  flex: 1;
+  min-width: 0;
+  text-decoration: none;
+}
+
+.pf-rp__bar-col--link {
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 0.25rem 0.125rem;
+  transition: background 0.15s;
+}
+
+.pf-rp__bar-col--link:hover {
+  background: color-mix(in srgb, var(--c-border) 25%, transparent);
+}
+
+.pf-rp__bar-col--link:hover .pf-rp__bar-slot {
+  filter: brightness(1.08);
+}
+
+/* Fixed-height zone above the bar track — keeps all bars bottom-aligned */
+.pf-rp__bar-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.18rem;
+  min-height: 2.75rem;
+  width: 100%;
+}
+
+.pf-rp__bar-amount {
+  display: flex;
+  align-items: baseline;
+  gap: 0.1rem;
+  font-size: 0.62rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-text);
+  white-space: nowrap;
+  text-align: center;
+}
+
+.pf-rp__bar-limit {
+  font-size: 0.48rem;
+  font-weight: 500;
+  color: var(--c-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.pf-rp__auto-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18rem;
+  font-size: 0.52rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  padding: 0.08rem 0.28rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.pf-rp__auto-badge--review {
+  color: #b45309;
+  background: color-mix(in srgb, #f59e0b 18%, transparent);
+  border-color: color-mix(in srgb, #f59e0b 40%, transparent);
+}
+
+.pf-rp__auto-badge--failed {
+  color: var(--pf-color-error, #ef4444);
+  background: color-mix(in srgb, var(--pf-color-error, #ef4444) 14%, transparent);
+  border-color: color-mix(in srgb, var(--pf-color-error, #ef4444) 35%, transparent);
+}
+
+/* Transparent container — provides the 10rem vertical space */
+.pf-rp__bar-track {
+  position: relative;
+  width: 90%;
+  height: 10rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+/* Planned-budget slot — gray block sized to planned allocation */
+.pf-rp__bar-slot {
+  position: relative;
+  width: 100%;
+  background: color-mix(in srgb, var(--c-border) 35%, transparent);
+  border-radius: 4px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+
+.pf-rp__bar-slot--over {
+  box-shadow: 0 0 0 1.5px var(--pf-color-error, #ef4444);
+}
+
+/* Actual-spending fill — grows from bottom inside the slot */
+.pf-rp__bar-fill {
+  width: 100%;
+  border-radius: 4px;
+  min-height: 4px;
+  transition: height 0.35s ease, background 0.2s ease;
+}
+
+/* Percentage overlay — centered inside the slot */
+.pf-rp__bar-pct {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.pf-rp__bar-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.1rem;
+}
+
+.pf-rp__bar-label {
+  font-size: 0.75rem;
+  color: var(--c-text-3);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* Clickable bar label (Link variant) */
+.pf-rp__bar-link {
+  font-size: 0.6rem;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  text-decoration: none;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: opacity 0.15s, text-decoration 0.15s;
+  cursor: pointer;
+}
+
+.pf-rp__bar-link:hover {
+  opacity: 0.75;
+  text-decoration: underline;
+}
+
+/* ── Ledger list ── */
+
+.pf-rp__bullets-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.pf-rp__ledger {
+  display: flex;
+  flex-direction: column;
+}
+
+.pf-rp__ledger-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.25rem;
+  border-radius: 8px;
+  text-decoration: none;
+  color: inherit;
+  transition: background 0.15s;
+}
+
+.pf-rp__ledger-row--link:hover {
+  background: color-mix(in srgb, var(--c-border) 25%, transparent);
+}
+
+.pf-rp__ledger-dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.pf-rp__ledger-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.pf-rp__ledger-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.pf-rp__ledger-name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--c-text);
+  line-height: 1.2;
+}
+
+.pf-rp__ledger-sub {
+  font-size: 0.8125rem;
+  color: var(--c-text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pf-rp__ledger-sub--over {
+  color: var(--pf-color-error, #ef4444);
+}
+
+.pf-rp__ledger-amount {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-text);
+  white-space: nowrap;
+}
+
+.pf-rp__ledger-amount--over {
+  color: var(--pf-color-error, #ef4444);
+}
+
+/* Inline slider row — aligned under bar columns */
+.pf-rp__bar-sliders {
+  display: flex;
+  gap: 0.625rem;
+  padding-top: 0.625rem;
+}
+
+.pf-rp__bar-slider-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+/* Compact slider — no value chip, just the track */
+.pf-rp__bar-slider {
+  width: 100%;
+}
+
+.pf-rp__bar-slider .pf-slider__value {
+  display: none;
+}
+
+/* Validation warning */
+.pf-rp__validation {
+  font-size: 0.65rem;
+  color: var(--c-error);
+  text-align: center;
+  margin-top: 0.5rem;
+  padding: 0.2rem 0.5rem;
+  background: color-mix(in srgb, var(--c-error) 10%, transparent);
+  border-radius: 4px;
+}
+
+/* Footer: reset only */
+.pf-rp__footer {
+  padding: 0.625rem 0.25rem 0.25rem;
+  border-top: 1px solid color-mix(in srgb, var(--c-border) 40%, transparent);
+  flex-shrink: 0;
+}
+
+.pf-rp__footer-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Legacy: keep to avoid breaking anything using the old class */
+.pf-rp__sliders {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 0.75rem 1.25rem;
+  align-items: end;
+}
+
+.pf-rp__restart {
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 0.125rem;
+}
