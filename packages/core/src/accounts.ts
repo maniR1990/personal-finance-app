@@ -17,6 +17,7 @@ export const accountUpdateSchema = z
   .object({
     name: z.string().trim().min(1).max(120).optional(),
     rolloverPolicy: rolloverPolicySchema.optional(),
+    isSalary: z.boolean().optional(),
   })
   .refine((d) => Object.values(d).some((v) => v !== undefined), {
     message: "At least one field is required",

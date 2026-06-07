@@ -13,3 +13,4 @@ export { DeleteGoalDialog } from "./DeleteGoalDialog";
 export { CompleteGoalDialog } from "./CompleteGoalDialog";
 export { AbandonGoalDialog } from "./AbandonGoalDialog";
 export { TransferDialog } from "./TransferDialog";
+export { GoalTrackerPicker } from "./GoalTrackerPicker";

@@ -11,11 +11,21 @@ export type DashboardAccount = {
   id: string;
   name: string;
   type: AccountType;
+  isSalary: boolean;
   currentBalance: number;
   lastReconciledAt: string | null;
   rolloverPolicy: RolloverPolicy;
   createdAt: string;
 };
+
+/** Returned by GET /api/accounts/salary-suggestion */
+export type SalarySuggestion = {
+  accountId: string;
+  accountName: string;
+  amount: number;
+  entryDate: string;
+  planMonthYear: string;
+} | null;
 
 export type DashboardTransaction = {
   id: string;
@@ -93,6 +103,7 @@ export type PlanBootResponse = {
   plan: DashboardPlan;
   accounts: DashboardAccount[];
   categoryDefaults: Record<string, CategoryDefault>;
+  trackedGoalItemIds: string[];
 };
 
 export type CashFlowRow = {
@@ -104,4 +115,7 @@ export type CashFlowRow = {
   accountId: string;
   accountName: string;
   budgetItemId: string | null;
+  categoryId: string | null;
+  categoryName: string | null;
+  subcategoryName: string | null;
 };

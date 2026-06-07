@@ -7,6 +7,8 @@ import { EngineModule } from "./modules/engine/engine.module";
 import { HealthModule } from "./modules/health/health.module";
 import { PlanModule } from "./modules/plans/plan.module";
 import { GoalDetailModule } from "./modules/goal-details/goal-detail.module";
+import { GoalContributionModule } from "./modules/goal-contributions/goal-contribution.module";
+import { GoalAuditModule } from "./modules/goal-audit/goal-audit.module";
 import { TxModule } from "./modules/transactions/tx.module";
 
 @Module({
@@ -28,6 +30,8 @@ import { TxModule } from "./modules/transactions/tx.module";
     TxModule,
     EngineModule,
     GoalDetailModule,
+    GoalContributionModule,
+    GoalAuditModule,
   ],
 })
 export class AppModule {}

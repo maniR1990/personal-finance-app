@@ -33,6 +33,11 @@ export class PlanRoutes {
     );
   }
 
+  @Patch("goals/:itemId/revert-draft")
+  revertToDraft(@Param("itemId") itemId: string) {
+    return this.plans.revertToDraft(itemId);
+  }
+
   @Patch("goals/:itemId/abandon")
   abandonGoal(@Param("itemId") itemId: string) {
     return this.plans.abandonGoal(itemId);

@@ -20,6 +20,8 @@ export function useRoutingEditor(
   const [editedAmounts, setEditedAmounts] = useState<Record<number, number>>({});
   const [editedBilling, setEditedBilling] = useState<Record<number, BillingDraft>>({});
   const [editedFunding, setEditedFunding] = useState<Record<number, string | null>>({});
+  const [editedAddedBilling, setEditedAddedBilling] = useState<Record<number, BillingDraft>>({});
+  const [editedAddedFunding, setEditedAddedFunding] = useState<Record<number, string | null>>({});
   const [deletedIndexes, setDeletedIndexes] = useState<Set<number>>(new Set());
   const [addedRows, setAddedRows] = useState<DefaultItem[]>([]);
   const [newName, setNewName] = useState("");
@@ -100,6 +102,22 @@ export function useRoutingEditor(
     setEditedFunding((prev) => ({ ...prev, [baseIndex]: value }));
   }
 
+  function getBillingForAdded(addedIndex: number): BillingDraft {
+    return editedAddedBilling[addedIndex] ?? null;
+  }
+
+  function getFundingForAdded(addedIndex: number): string | null {
+    return editedAddedFunding[addedIndex] ?? null;
+  }
+
+  function handleAddedBillingChange(addedIndex: number, schedule: BillingDraft) {
+    setEditedAddedBilling((prev) => ({ ...prev, [addedIndex]: schedule }));
+  }
+
+  function handleAddedFundingChange(addedIndex: number, value: string | null) {
+    setEditedAddedFunding((prev) => ({ ...prev, [addedIndex]: value }));
+  }
+
   // ── Amounts ──────────────────────────────────────────────────────────────────
 
   function handleAmountChange(baseIndex: number, value: number) {
@@ -178,6 +196,24 @@ export function useRoutingEditor(
 
   function handleDeleteAdded(addedIndex: number) {
     setAddedRows((prev) => prev.filter((_, i) => i !== addedIndex));
+    setEditedAddedBilling((prev) => {
+      const next: Record<number, BillingDraft> = {};
+      for (const [k, v] of Object.entries(prev)) {
+        const idx = Number(k);
+        if (idx < addedIndex) next[idx] = v;
+        else if (idx > addedIndex) next[idx - 1] = v;
+      }
+      return next;
+    });
+    setEditedAddedFunding((prev) => {
+      const next: Record<number, string | null> = {};
+      for (const [k, v] of Object.entries(prev)) {
+        const idx = Number(k);
+        if (idx < addedIndex) next[idx] = v;
+        else if (idx > addedIndex) next[idx - 1] = v;
+      }
+      return next;
+    });
   }
 
   // ── Save ─────────────────────────────────────────────────────────────────────
@@ -186,6 +222,8 @@ export function useRoutingEditor(
     setEditedAmounts({});
     setEditedBilling({});
     setEditedFunding({});
+    setEditedAddedBilling({});
+    setEditedAddedFunding({});
     setDeletedIndexes(new Set());
     setAddedRows([]);
     setEditedGroups({});
@@ -213,6 +251,8 @@ export function useRoutingEditor(
       editedBilling,
       editedFunding,
       editedGroups,
+      editedAddedBilling,
+      editedAddedFunding,
     );
     try {
       await apiMutate(
@@ -243,8 +283,12 @@ export function useRoutingEditor(
     getBillingForRow,
     getGroupsForRow,
     getFundingForRow,
+    getBillingForAdded,
+    getFundingForAdded,
     handleBillingChange,
     handleFundingChange,
+    handleAddedBillingChange,
+    handleAddedFundingChange,
     handleAmountChange,
     toggleExpand,
     handleGroupNameChange,

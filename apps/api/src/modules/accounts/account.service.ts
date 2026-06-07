@@ -7,6 +7,17 @@ import type {
 import { PrismaService } from "../../config/prisma.service";
 import { TxService } from "../transactions/tx.service";
 
+export type SalarySuggestion = {
+  accountId: string;
+  accountName: string;
+  /** Rupees */
+  amount: number;
+  /** ISO 8601 */
+  entryDate: string;
+  /** e.g. "May-2026" */
+  planMonthYear: string;
+};
+
 @Injectable()
 export class AccountService {
   constructor(
@@ -34,13 +45,53 @@ export class AccountService {
   async update(accountId: string, input: AccountUpdateInput) {
     const account = await this.prisma.account.findUnique({ where: { id: accountId } });
     if (!account) throw new NotFoundException(`Account ${accountId} not found`);
+
+    // isSalary is exclusive: only one account may hold this flag at a time.
+    // Clear any existing salary account before setting the new one.
+    if (input.isSalary === true) {
+      await this.prisma.account.updateMany({
+        where: { isSalary: true, id: { not: accountId } },
+        data: { isSalary: false },
+      });
+    }
+
     return this.prisma.account.update({
       where: { id: accountId },
       data: {
         ...(input.name !== undefined && { name: input.name }),
         ...(input.rolloverPolicy !== undefined && { rolloverPolicy: input.rolloverPolicy }),
+        ...(input.isSalary !== undefined && { isSalary: input.isSalary }),
       },
     });
+  }
+
+  /**
+   * Returns the most recent INCOME transaction credited to the designated
+   * salary account, across any plan month. Returns null when no salary
+   * account is configured or no income transactions exist for it.
+   */
+  async getSalarySuggestion(): Promise<SalarySuggestion | null> {
+    const salaryAccount = await this.prisma.account.findFirst({
+      where: { isSalary: true },
+    });
+    if (!salaryAccount) return null;
+
+    const tx = await this.prisma.transaction.findFirst({
+      where: {
+        type: "INCOME",
+        destinationAccountId: salaryAccount.id,
+      },
+      orderBy: { entryDate: "desc" },
+    });
+    if (!tx) return null;
+
+    return {
+      accountId: salaryAccount.id,
+      accountName: salaryAccount.name,
+      amount: tx.amount,
+      entryDate: tx.entryDate.toISOString(),
+      planMonthYear: tx.planMonthYear,
+    };
   }
 
   async reconcile(accountId: string, input: ReconcileInput) {

@@ -14,13 +14,18 @@ export function useGoalItems(): GoalItem[] {
   const { data } = usePlanBootContext();
   return useMemo(() => {
     if (!data) return [];
+    const tracked = new Set(data.trackedGoalItemIds);
     const seenIds = new Set<string>();
     const seenNames = new Set<string>();
     return data.plan.categories
       .filter((c) => c.type === "SINKING_FUND" || c.type === "INVESTMENT")
       .flatMap((c) =>
         c.items
-          .filter((i) => i.status === "DRAFT" || i.status === "ACTIVE" || i.status === "COMPLETED")
+          .filter(
+            (i) =>
+              tracked.has(i.id) &&
+              (i.status === "DRAFT" || i.status === "ACTIVE" || i.status === "COMPLETED"),
+          )
           .map((item) => ({
             ...item,
             categoryName: c.name,

@@ -20,6 +20,7 @@ export const iconNames = [
   "target",
   "wallet",
   "lightning",
+  "lock",
   "chartPie",
   "shieldCheck",
   "calendarCheck",

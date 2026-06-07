@@ -9,22 +9,33 @@ import { formatInr } from "../../../../../lib/metrics";
 import { apiMutate } from "../../../../../lib/api-client";
 import { ROUTES } from "../../../../../lib/api-routes";
 import { DEFAULT_INCOME } from "../../../../../lib/settings-config";
+import { useSalarySuggestion } from "../../../../../hooks/useSalarySuggestion";
 
 export function IncomeClient() {
   const { data, loading, refetch } = usePlanBootContext();
   const { planMonthYear } = useMonth();
+  const { suggestion, loading: suggestionLoading } = useSalarySuggestion();
 
   const currentIncome = data?.plan.totalIncome ?? DEFAULT_INCOME;
   const planId = data?.plan.id ?? "";
 
   const [amount, setAmount] = useState<number>(DEFAULT_INCOME);
   const [saving, setSaving] = useState(false);
+  const [suggestionDismissed, setSuggestionDismissed] = useState(false);
 
   useEffect(() => {
     if (!loading && data) {
       setAmount(data.plan.totalIncome);
     }
   }, [loading, data]);
+
+  // Show suggestion when: a salary suggestion exists, the user hasn't dismissed it,
+  // and the suggested amount is not already the current income.
+  const showSuggestion =
+    !suggestionLoading &&
+    !suggestionDismissed &&
+    suggestion !== null &&
+    suggestion.amount !== currentIncome;
 
   const isDirty = amount !== currentIncome;
 
@@ -48,6 +59,12 @@ export function IncomeClient() {
     }
   }
 
+  function applySuggestion() {
+    if (!suggestion) return;
+    setAmount(suggestion.amount);
+    setSuggestionDismissed(true);
+  }
+
   return (
     <div className="pf-bento-canvas">
       <Link href="/dashboard" className="pf-routing-detail__back">
@@ -64,7 +81,7 @@ export function IncomeClient() {
             Monthly Income
           </h1>
           <p className="pf-caption" style={{ margin: "0.25rem 0 0" }}>
-            {planMonthYear} — expected salary / income this month
+            {planMonthYear} — salary or funds available for this month, even if received last month
           </p>
         </div>
       </header>
@@ -75,6 +92,40 @@ export function IncomeClient() {
 
       {!loading && (
         <div className="pf-income-entry">
+
+          {/* ── Salary suggestion banner ── */}
+          {showSuggestion && suggestion && (
+            <div className="pf-income-suggestion" role="status" aria-live="polite">
+              <div className="pf-income-suggestion__body">
+                <Icon name="wallet" size="sm" aria-hidden />
+                <div className="pf-income-suggestion__text">
+                  <span className="pf-income-suggestion__headline">
+                    Salary detected from <strong>{suggestion.accountName}</strong>
+                  </span>
+                  <span className="pf-income-suggestion__detail">
+                    {formatInr(suggestion.amount)} credited in {suggestion.planMonthYear}
+                    {" — "}
+                    <button
+                      type="button"
+                      className="pf-income-suggestion__link"
+                      onClick={applySuggestion}
+                    >
+                      use as {planMonthYear} income
+                    </button>
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="pf-income-suggestion__dismiss"
+                aria-label="Dismiss suggestion"
+                onClick={() => setSuggestionDismissed(true)}
+              >
+                <Icon name="x" size="xs" />
+              </button>
+            </div>
+          )}
+
           <div className="pf-income-entry__card">
             <label className="pf-income-entry__label" htmlFor="income-input">
               Expected Monthly Income
@@ -89,11 +140,11 @@ export function IncomeClient() {
                 min={0}
                 step={1000}
                 onChange={(e) => setAmount(Math.max(0, Number(e.target.value)))}
-                onKeyDown={(e) => e.key === "Enter" && handleSave()}
+                onKeyDown={(e) => e.key === "Enter" && void handleSave()}
               />
             </div>
             <p className="pf-caption pf-income-entry__hint">
-              Carried forward from the previous month&apos;s plan. Adjust here to override for {planMonthYear}.
+              Enter the salary or funds available for {planMonthYear}, even if received at the end of the previous month.
             </p>
           </div>
 
@@ -113,7 +164,7 @@ export function IncomeClient() {
               color="primary"
               disabled={!isDirty || saving}
               startIcon={<Icon name="floppyDisk" size="sm" />}
-              onClick={handleSave}
+              onClick={() => void handleSave()}
             >
               {saving ? "Saving…" : "Save Income"}
             </Button>

@@ -32,7 +32,10 @@ export function ItemsTable({ editor, accounts, transactions, baseRows, config, i
     expandedItems, newGroupName, newGroupAmount,
     newName, newAmount, saving, isDirty,
     getBillingForRow, getGroupsForRow, getFundingForRow,
-    handleBillingChange, handleFundingChange, handleAmountChange,
+    getBillingForAdded, getFundingForAdded,
+    handleBillingChange, handleFundingChange,
+    handleAddedBillingChange, handleAddedFundingChange,
+    handleAmountChange,
     toggleExpand, handleGroupNameChange, handleGroupAmountChange,
     handleDeleteGroup, handleAddGroup, handleAddRow,
     handleAddedAmountChange, handleDeleteBase, handleDeleteAdded, handleSave,
@@ -267,7 +270,15 @@ export function ItemsTable({ editor, accounts, transactions, baseRows, config, i
                   <td>
                     <span className="pf-routing-table__name">{toTitleCase(row.name)}</span>
                   </td>
-                  <td /><td /><td /><td />
+                  <BillingScheduleCell
+                    billing={getBillingForAdded(row.addedIndex)}
+                    onChange={(next) => handleAddedBillingChange(row.addedIndex, next)}
+                  />
+                  <FundingCell
+                    value={getFundingForAdded(row.addedIndex)}
+                    accounts={accounts}
+                    onChange={(v) => handleAddedFundingChange(row.addedIndex, v)}
+                  />
                   <td>
                     <input
                       type="number"

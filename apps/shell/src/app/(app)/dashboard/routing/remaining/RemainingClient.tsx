@@ -9,6 +9,14 @@ import { formatInr } from "../../../../../lib/metrics";
 import { ROUTING_SLOTS } from "../../../../../lib/category-routing";
 import { sumActive } from "../../../../../components/wizard/lib/wizard-config";
 
+/** Max sensible percentage to display; beyond this the number is meaningless. */
+const MAX_DISPLAY_PCT = 500;
+
+function formatPct(pct: number): string {
+  if (pct > MAX_DISPLAY_PCT) return "—";
+  return `${pct}%`;
+}
+
 export function RemainingClient() {
   const { data, loading } = usePlanBootContext();
   const { planMonthYear } = useMonth();
@@ -33,6 +41,10 @@ export function RemainingClient() {
   }, [data]);
 
   const isSurplus = remaining >= 0;
+  // Income is considered "not set" when it's zero or suspiciously low relative
+  // to what's committed (less than 1% of committed and committed > 0).
+  const incomeNotSet =
+    totalIncome === 0 || (committed > 0 && totalIncome / committed < 0.01);
 
   return (
     <div className="pf-bento-canvas">
@@ -61,6 +73,21 @@ export function RemainingClient() {
 
       {!loading && (
         <div className="pf-remaining">
+
+          {/* ── Low-income warning ── */}
+          {incomeNotSet && (
+            <div className="pf-remaining__income-warning" role="alert">
+              <Icon name="info" size="sm" aria-hidden />
+              <div className="pf-remaining__income-warning__text">
+                <strong>Income not set for {planMonthYear}.</strong>{" "}
+                Percentages and surplus calculations are unavailable until you set your monthly income.{" "}
+                <Link href="/dashboard/routing/income" className="pf-remaining__income-warning__link">
+                  Set income →
+                </Link>
+              </div>
+            </div>
+          )}
+
           <div className="pf-remaining__summary">
             <div className="pf-remaining__stat">
               <span className="pf-remaining__stat-label">Total Income</span>
@@ -78,7 +105,7 @@ export function RemainingClient() {
             </div>
           </div>
 
-          {totalIncome > 0 && (
+          {totalIncome > 0 && !incomeNotSet && (
             <div className="pf-remaining__bar-wrap">
               {ROUTING_SLOTS.map((slot, i) => {
                 const pct = Math.min(((totals[i] ?? 0) / totalIncome) * 100, 100);
@@ -96,7 +123,9 @@ export function RemainingClient() {
           <div className="pf-remaining__breakdown">
             {ROUTING_SLOTS.map((slot, i) => {
               const val = totals[i] ?? 0;
-              const pct = totalIncome > 0 ? Math.round((val / totalIncome) * 100) : 0;
+              const pct = totalIncome > 0 && !incomeNotSet
+                ? Math.round((val / totalIncome) * 100)
+                : null;
               return (
                 <div key={slot.slug} className="pf-remaining__row">
                   <span
@@ -104,29 +133,35 @@ export function RemainingClient() {
                     style={{ background: donutColorForIndex(i) }}
                   />
                   <span className="pf-remaining__row-label">{slot.title}</span>
-                  <span className="pf-remaining__row-pct">{pct}%</span>
+                  <span className="pf-remaining__row-pct">
+                    {pct !== null ? formatPct(pct) : "—"}
+                  </span>
                   <span className="pf-remaining__row-amount">{formatInr(val)}</span>
                 </div>
               );
             })}
-            <div className="pf-remaining__row">
-              <span
-                className="pf-remaining__row-dot"
-                style={{ background: isSurplus ? donutColorForIndex(5) : "var(--pf-color-error)" }}
-              />
-              <span className="pf-remaining__row-label" style={{ fontWeight: 600 }}>
-                {isSurplus ? "Surplus" : "Over Budget"}
-              </span>
-              <span className="pf-remaining__row-pct">
-                {totalIncome > 0 ? Math.abs(Math.round((remaining / totalIncome) * 100)) : 0}%
-              </span>
-              <span
-                className="pf-remaining__row-amount"
-                style={{ color: isSurplus ? "var(--pf-color-success)" : "var(--pf-color-error)" }}
-              >
-                {isSurplus ? "" : "−"}{formatInr(Math.abs(remaining))}
-              </span>
-            </div>
+
+            {/* Surplus / deficit summary row — only meaningful when income is set */}
+            {!incomeNotSet && (
+              <div className="pf-remaining__row pf-remaining__row--summary">
+                <span
+                  className="pf-remaining__row-dot"
+                  style={{ background: isSurplus ? donutColorForIndex(5) : "var(--pf-color-error)" }}
+                />
+                <span className="pf-remaining__row-label" style={{ fontWeight: 600 }}>
+                  {isSurplus ? "Surplus" : "Over Budget"}
+                </span>
+                <span className="pf-remaining__row-pct">
+                  {formatPct(Math.abs(Math.round((remaining / totalIncome) * 100)))}
+                </span>
+                <span
+                  className="pf-remaining__row-amount"
+                  style={{ color: isSurplus ? "var(--pf-color-success)" : "var(--pf-color-error)" }}
+                >
+                  {isSurplus ? "+" : "−"}{formatInr(Math.abs(remaining))}
+                </span>
+              </div>
+            )}
           </div>
         </div>
       )}

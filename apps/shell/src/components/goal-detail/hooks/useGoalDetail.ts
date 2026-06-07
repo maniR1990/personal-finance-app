@@ -13,12 +13,24 @@ const emptyDetail = (itemId: string): GoalDetail => ({
   contacts: [],
   keyInfo: [],
   experience: [],
+  openingBalance: 0,
+  openingBalanceSetAt: null,
+  fundedAt: null,
+  liveBalance: null,
 });
 
-export function useGoalDetail(itemId: string) {
+export function useGoalDetail(itemId: string, targetAmountPaise?: number) {
+  const swrKey = targetAmountPaise != null
+    ? `goal-detail:${itemId}:${targetAmountPaise}`
+    : `goal-detail:${itemId}`;
+
+  const url = targetAmountPaise != null
+    ? `${ROUTES.goalDetails.get(itemId)}?targetAmount=${targetAmountPaise}`
+    : ROUTES.goalDetails.get(itemId);
+
   const { data, mutate, isLoading } = useSWR(
-    `goal-detail:${itemId}`,
-    () => apiFetch<GoalDetail>(ROUTES.goalDetails.get(itemId)),
+    swrKey,
+    () => apiFetch<GoalDetail>(url),
     { revalidateOnFocus: false },
   );
 
@@ -35,5 +47,6 @@ export function useGoalDetail(itemId: string) {
     detail: data ?? emptyDetail(itemId),
     loading: isLoading,
     save,
+    mutate,
   };
 }

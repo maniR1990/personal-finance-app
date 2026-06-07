@@ -107,6 +107,25 @@ export {
 } from "./api/engine";
 
 export {
+  contributionTypeSchema,
+  contributionStatusSchema,
+  goalContributionCreateSchema,
+  goalContributionPatchSchema,
+  openingBalanceInputSchema,
+  liveBalanceSchema,
+  goalAuditEventCreateSchema,
+  type ContributionType,
+  type ContributionStatus,
+  type GoalContributionCreateInput,
+  type GoalContributionPatchInput,
+  type OpeningBalanceInput,
+  type LiveBalance,
+  type GoalAuditEventCreateInput,
+} from "./api/goal-contributions";
+
+export { computeLiveBalance } from "./api/live-balance";
+
+export {
   goalLineItemSchema,
   goalTaskSchema,
   goalContactSchema,

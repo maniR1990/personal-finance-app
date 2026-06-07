@@ -35,6 +35,18 @@ export function comparePlanMonthYear(a: string, b: string): number {
   return da.getTime() - db.getTime();
 }
 
+/**
+ * Convert a plan ID like "May-2026" to a canonical contribution month key "2026-05".
+ * Returns null if the plan ID cannot be parsed.
+ */
+export function planIdToMonthString(planId: string): string | null {
+  const date = parsePlanMonthYear(planId);
+  if (!date) return null;
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  return `${year}-${month}`;
+}
+
 export function formatPlanMonthLabel(monthYear: string): string {
   const date = parsePlanMonthYear(monthYear);
   if (!date) return monthYear;

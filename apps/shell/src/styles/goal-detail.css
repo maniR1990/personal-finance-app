@@ -318,6 +318,21 @@
   margin: var(--sp-2) 0;
 }
 
+.pf-goal-notes__text {
+  font-size: var(--f-sm);
+  color: var(--c-text-1);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  margin: var(--sp-2) 0;
+}
+
+.pf-goal-notes__textarea {
+  width: 100%;
+  resize: vertical;
+  font-family: inherit;
+  line-height: 1.5;
+}
+
 /* ── Spending table ──────────────────────────────────────── */
 
 .pf-goal-spend-table {
@@ -393,6 +408,59 @@
 .pf-goal-spend__variance--over   { color: var(--c-error); }
 .pf-goal-spend__variance--under  { color: var(--c-success); }
 .pf-goal-spend__actual--pending  { color: var(--c-text-3); font-style: italic; }
+
+/* Ledger status chips */
+.pf-goal-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2em;
+  margin-left: 0.375rem;
+  padding: 0.1em 0.45em;
+  border-radius: var(--r-sm, 4px);
+  font-size: var(--f-2xs, 0.65rem);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.pf-goal-status-chip--settled {
+  background: var(--c-success-bg, #f0fdf4);
+  color: var(--c-success, #16a34a);
+}
+
+.pf-goal-status-chip--cancelled {
+  background: var(--c-surface-2, #f1f5f9);
+  color: var(--c-text-3);
+}
+
+.pf-goal-spend__settled-date {
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+/* Row-level status variants */
+.pf-goal-spend-row--settled {
+  background: rgba(22, 163, 74, 0.03);
+}
+
+.pf-goal-spend-row--cancelled {
+  opacity: 0.55;
+}
+
+.pf-goal-spend-row--cancelled .pf-goal-spend-row__name {
+  text-decoration: line-through;
+}
+
+.pf-goal-spend__cancelled-note {
+  color: var(--c-text-3);
+  font-weight: 400;
+}
+
+/* Cancel-expense undo button */
+.pf-goal-spend-row__action-btn--cancel:hover {
+  color: var(--c-warning, #d97706);
+}
 
 .pf-goal-spend-row__actions {
   display: flex;
@@ -842,4 +910,617 @@
 .pf-goal-row__info--link:hover .pf-goal-row__name {
   color: var(--c-accent);
   text-decoration: underline;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Phase 3 — Hybrid Ledger additions
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Design token additions ──────────────────────────────── */
+
+:root {
+  --pf-contrib-dot-purple: #7c3aed;
+}
+
+/* ── GoalMetricsStrip state variants ─────────────────────── */
+
+.pf-goal-metrics__value--muted {
+  color: var(--c-text-3);
+  font-weight: 400;
+}
+
+.pf-goal-metrics__value--error {
+  color: var(--c-error);
+}
+
+.pf-goal-metrics__value--funded {
+  color: var(--c-success);
+}
+
+.pf-goal-metrics__sub--link {
+  color: color-mix(in srgb, var(--c-accent) 80%, transparent);
+  font-style: italic;
+}
+
+.pf-goal-metrics__sub--error {
+  color: var(--c-error);
+  font-weight: 600;
+}
+
+.pf-goal-metrics__sub--warning {
+  color: var(--c-warning);
+  font-weight: 600;
+}
+
+.pf-goal-metrics__sub--funded {
+  color: var(--c-success);
+  font-weight: 600;
+}
+
+.pf-goal-metrics__card--funded {
+  border-color: color-mix(in srgb, var(--c-success) 35%, transparent);
+  background: color-mix(in srgb, var(--c-success-bg) 60%, var(--c-surf));
+}
+
+.pf-goal-metrics__card--overdrawn {
+  border-color: color-mix(in srgb, var(--c-error) 35%, transparent);
+  background: color-mix(in srgb, var(--c-error-bg, #fff1f2) 60%, var(--c-surf));
+}
+
+/* ── Tabbed panel ────────────────────────────────────────── */
+
+.pf-goal-tabbed-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.pf-goal-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--c-border) 40%, transparent);
+  padding: 0 var(--sp-5);
+}
+
+.pf-goal-tab {
+  all: unset;
+  cursor: pointer;
+  padding: var(--sp-3) var(--sp-4) calc(var(--sp-3) - 2px);
+  font-size: var(--f-sm);
+  font-weight: 500;
+  color: var(--c-text-3);
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+
+.pf-goal-tab:hover {
+  color: var(--c-text);
+}
+
+.pf-goal-tab--active {
+  color: var(--c-accent);
+  border-bottom-color: var(--c-accent);
+}
+
+.pf-goal-tab--disabled {
+  color: var(--c-text-3);
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+  font-size: var(--f-sm);
+  padding: var(--sp-3) var(--sp-4) calc(var(--sp-3) - 2px);
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+
+/* ── Goal Info Card ──────────────────────────────────────── */
+
+.pf-goal-info-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.pf-goal-info__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--c-border) 20%, transparent);
+  font-size: var(--f-sm);
+}
+
+.pf-goal-info__row:last-child {
+  border-bottom: none;
+}
+
+.pf-goal-info__row--editable {
+  cursor: pointer;
+  transition: background 0.1s;
+  border-radius: var(--r-sm);
+  padding-left: var(--sp-1);
+  padding-right: var(--sp-1);
+  margin-left: calc(-1 * var(--sp-1));
+  margin-right: calc(-1 * var(--sp-1));
+}
+
+.pf-goal-info__row--editable:hover {
+  background: color-mix(in srgb, var(--c-accent) 5%, transparent);
+}
+
+.pf-goal-info__label {
+  color: var(--c-text-3);
+  font-size: var(--f-sm);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pf-goal-info__value {
+  color: var(--c-text);
+  font-weight: 500;
+  font-size: var(--f-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.pf-goal-info__value--editable {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25em;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.pf-goal-info__value--funded  { color: var(--c-success); font-weight: 700; }
+.pf-goal-info__value--success { color: var(--c-success); font-weight: 700; }
+.pf-goal-info__value--warning { color: var(--c-warning); font-weight: 700; }
+.pf-goal-info__value--error   { color: var(--c-error);   font-weight: 700; }
+
+.pf-goal-info__sub {
+  font-size: var(--f-xs);
+  font-weight: 400;
+  color: var(--c-text-3);
+}
+
+.pf-goal-info__hint {
+  color: var(--c-text-3);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.pf-goal-info__date-input {
+  all: unset;
+  font-size: var(--f-sm);
+  font-weight: 500;
+  color: var(--c-text);
+  border-bottom: 2px solid var(--c-accent);
+  padding-bottom: 0.1rem;
+  cursor: text;
+}
+
+/* ── Contribution ledger panel ───────────────────────────── */
+
+.pf-contrib-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.pf-contrib-panel__title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.pf-contrib-panel__chip {
+  font-size: var(--f-xs);
+  color: var(--c-text-3);
+  background: var(--c-surf-2);
+  border-radius: var(--r-full);
+  padding: 0.1em 0.6em;
+  font-variant-numeric: tabular-nums;
+}
+
+.pf-contrib-panel__body {
+  padding: var(--sp-4) var(--sp-5) var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.pf-contrib-panel__pinned-section {
+  margin-top: var(--sp-2);
+}
+
+.pf-contrib-panel__pinned-divider {
+  border: none;
+  border-top: 1px dashed color-mix(in srgb, var(--c-border) 50%, transparent);
+  margin: var(--sp-3) 0 var(--sp-2);
+}
+
+/* ── Contribution skeleton ───────────────────────────────── */
+
+.pf-contrib__skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-2) 0;
+}
+
+.pf-contrib__skeleton-row {
+  height: 2.25rem;
+  border-radius: var(--r-md);
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--c-surf-2) 80%, transparent) 25%,
+    color-mix(in srgb, var(--c-surf-2) 40%, transparent) 50%,
+    color-mix(in srgb, var(--c-surf-2) 80%, transparent) 75%
+  );
+  background-size: 200% 100%;
+  animation: pf-shimmer 1.4s infinite;
+}
+
+@keyframes pf-shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ── Contribution month group ────────────────────────────── */
+
+.pf-contrib-month-group {
+  margin-bottom: var(--sp-3);
+}
+
+.pf-contrib-month-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-1) 0;
+  margin-bottom: var(--sp-1);
+}
+
+.pf-contrib-month-header__label {
+  font-size: var(--f-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-text-3);
+}
+
+.pf-contrib-month-header__total {
+  font-size: var(--f-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--c-text-3);
+}
+
+/* ── Contribution row (read mode) ────────────────────────── */
+
+.pf-contrib-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--c-border) 15%, transparent);
+  min-height: 2.25rem;
+  transition: background 0.1s;
+}
+
+.pf-contrib-row:last-child {
+  border-bottom: none;
+}
+
+.pf-contrib-row:hover {
+  background: color-mix(in srgb, var(--c-accent) 3%, transparent);
+}
+
+.pf-contrib-row--pinned {
+  opacity: 0.8;
+}
+
+.pf-contrib__dot {
+  flex-shrink: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--r-full);
+}
+
+.pf-contrib__date {
+  font-size: var(--f-sm);
+  color: var(--c-text-2);
+  flex-shrink: 0;
+  min-width: 6rem;
+}
+
+.pf-contrib__note {
+  font-size: var(--f-xs);
+  color: var(--c-text-3);
+  font-style: italic;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pf-contrib__amount {
+  margin-left: auto;
+  font-size: var(--f-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pf-contrib__amount--positive { color: var(--c-success); }
+.pf-contrib__amount--muted    { color: var(--c-text-3); }
+.pf-contrib__amount--neutral  { color: var(--c-text-2); }
+
+.pf-contrib__row-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  opacity: 0;
+  transition: opacity 0.15s;
+  flex-shrink: 0;
+}
+
+.pf-contrib-row:hover .pf-contrib__row-actions {
+  opacity: 1;
+}
+
+.pf-contrib__action-btn {
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--r-sm);
+  color: var(--c-text-3);
+  transition: background 0.15s, color 0.15s;
+}
+
+.pf-contrib__action-btn:hover {
+  background: color-mix(in srgb, var(--c-accent) 10%, transparent);
+  color: var(--c-accent);
+}
+
+.pf-contrib__action-btn--delete:hover {
+  background: color-mix(in srgb, var(--c-error) 10%, transparent);
+  color: var(--c-error);
+}
+
+.pf-contrib__lock {
+  color: var(--c-text-3);
+  opacity: 0.5;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* ── Contribution badge ──────────────────────────────────── */
+
+.pf-contrib__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1em 0.55em;
+  border-radius: var(--r-full);
+  font-size: var(--f-2xs);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pf-contrib__badge--seeded        { background: var(--c-surf-2); color: var(--c-text-3); }
+.pf-contrib__badge--edited        { background: var(--c-warning-bg); color: var(--c-warning); }
+.pf-contrib__badge--skipped       { background: var(--c-surf-2); color: var(--c-text-3); opacity: 0.75; }
+.pf-contrib__badge--manual        { background: var(--c-success-bg); color: var(--c-success); }
+.pf-contrib__badge--opening-balance {
+  background: color-mix(in srgb, var(--pf-contrib-dot-purple) 12%, transparent);
+  color: var(--pf-contrib-dot-purple);
+}
+
+/* ── Contribution row (edit mode) ────────────────────────── */
+
+.pf-contrib-row--editing {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-2);
+  padding: var(--sp-3) 0;
+}
+
+.pf-contrib__edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.pf-contrib__edit-top {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  gap: var(--sp-2);
+}
+
+@media (max-width: 36rem) {
+  .pf-contrib__edit-top {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pf-contrib__audit-hint {
+  margin: 0;
+  font-size: var(--f-xs);
+  color: var(--c-text-3);
+  font-style: italic;
+}
+
+.pf-contrib__zero-confirm {
+  margin: 0;
+  font-size: var(--f-xs);
+  color: var(--c-warning);
+  font-weight: 500;
+}
+
+.pf-contrib__edit-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.pf-contrib__edit-primary {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+/* ── Opening balance banner ──────────────────────────────── */
+
+.pf-ob-banner {
+  background: color-mix(in srgb, var(--pf-contrib-dot-purple) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--pf-contrib-dot-purple) 25%, transparent);
+  border-radius: var(--r-md);
+  margin-bottom: var(--sp-4);
+  overflow: hidden;
+}
+
+.pf-ob-banner__content {
+  padding: var(--sp-4) var(--sp-4) var(--sp-3);
+}
+
+.pf-ob-banner__heading {
+  margin: 0 0 var(--sp-1);
+  font-size: var(--f-sm);
+  font-weight: 700;
+  color: var(--pf-contrib-dot-purple);
+}
+
+.pf-ob-banner__body {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--f-xs);
+  color: var(--c-text-2);
+  line-height: 1.5;
+}
+
+.pf-ob-banner__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.pf-ob-banner__dismiss {
+  margin-left: auto;
+  color: var(--c-text-3);
+}
+
+.pf-ob-banner__adjust-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.pf-ob-banner__adjust-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-2);
+}
+
+@media (max-width: 36rem) {
+  .pf-ob-banner__adjust-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Goal status banners (funded / overdrawn) ────────────── */
+
+.pf-goal-status-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  margin-bottom: var(--sp-4);
+  border: 1px solid transparent;
+}
+
+.pf-goal-status-banner--funded {
+  background: color-mix(in srgb, var(--c-success-bg) 70%, transparent);
+  border-color: color-mix(in srgb, var(--c-success) 25%, transparent);
+}
+
+.pf-goal-status-banner--overdrawn {
+  background: color-mix(in srgb, var(--c-error-bg, #fff1f2) 70%, transparent);
+  border-color: color-mix(in srgb, var(--c-error) 25%, transparent);
+}
+
+.pf-goal-status-banner__content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  flex: 1;
+}
+
+.pf-goal-status-banner__title {
+  font-size: var(--f-sm);
+  font-weight: 700;
+}
+
+.pf-goal-status-banner--funded .pf-goal-status-banner__title {
+  color: var(--c-success);
+}
+
+.pf-goal-status-banner--overdrawn .pf-goal-status-banner__title {
+  color: var(--c-error);
+}
+
+.pf-goal-status-banner__body {
+  font-size: var(--f-xs);
+  color: var(--c-text-2);
+}
+
+.pf-goal-status-banner__dismiss {
+  all: unset;
+  cursor: pointer;
+  font-size: var(--f-xs);
+  font-weight: 600;
+  color: var(--c-text-3);
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--r-sm);
+  transition: color 0.15s, background 0.15s;
+  white-space: nowrap;
+}
+
+.pf-goal-status-banner__dismiss:hover {
+  color: var(--c-text);
+  background: color-mix(in srgb, var(--c-border) 20%, transparent);
+}
+
+/* ── Top-up form ─────────────────────────────────────────── */
+
+.pf-topup-form {
+  border-bottom: 1px dashed color-mix(in srgb, var(--c-border) 50%, transparent);
+  padding-bottom: var(--sp-4);
+  margin-bottom: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.pf-topup-form__grid {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: var(--sp-2);
+}
+
+@media (max-width: 40rem) {
+  .pf-topup-form__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pf-topup-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-2);
 }

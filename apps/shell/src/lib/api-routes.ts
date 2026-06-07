@@ -22,6 +22,7 @@ export const ROUTES = {
     update: (goalId: string) => `/api/plans/goals/${goalId}`,
     delete: (goalId: string) => `/api/plans/goals/${goalId}`,
     activate: (goalId: string) => `/api/plans/goals/${goalId}/activate`,
+    revertDraft: (goalId: string) => `/api/plans/goals/${goalId}/revert-draft`,
     complete: (goalId: string) => `/api/plans/goals/${goalId}/complete`,
     abandon: (goalId: string) => `/api/plans/goals/${goalId}/abandon`,
   },
@@ -36,6 +37,7 @@ export const ROUTES = {
   accounts: {
     list: "/api/accounts",
     create: "/api/accounts",
+    salarySuggestion: "/api/accounts/salary-suggestion",
     update: (accountId: string) =>
       `/api/accounts/${encodeURIComponent(accountId)}`,
     reconcile: (accountId: string) =>
@@ -51,7 +53,15 @@ export const ROUTES = {
   },
 
   goalDetails: {
-    get:   (itemId: string) => `/api/goal-details/${encodeURIComponent(itemId)}`,
-    patch: (itemId: string) => `/api/goal-details/${encodeURIComponent(itemId)}`,
+    get:              (itemId: string) => `/api/goal-details/${encodeURIComponent(itemId)}`,
+    patch:            (itemId: string) => `/api/goal-details/${encodeURIComponent(itemId)}`,
+    setOpeningBalance:(itemId: string) => `/api/goal-details/${encodeURIComponent(itemId)}/opening-balance`,
+    cancelExpense:    (itemId: string, lineItemId: string) => `/api/goal-details/${encodeURIComponent(itemId)}/cancel-expense/${encodeURIComponent(lineItemId)}`,
+  },
+
+  goalContributions: {
+    list:   (itemId: string) => `/api/goal-contributions/${encodeURIComponent(itemId)}`,
+    create: (itemId: string) => `/api/goal-contributions/${encodeURIComponent(itemId)}`,
+    update: (id: string)     => `/api/goal-contributions/${encodeURIComponent(id)}`,
   },
 } as const;

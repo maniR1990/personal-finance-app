@@ -108,7 +108,7 @@ describe.skipIf(() => skip)("API e2e (all endpoints)", () => {
 
   it("2–4 goals lifecycle", async () => {
     const boot = await api("GET", `/plans/${MONTH}`);
-    const plan = (boot.data as { plan: { categories: { id: string; type: string }[] } } })
+    const plan = (boot.data as { plan: { categories: { id: string; type: string }[] } })
       .plan;
     const categoryId =
       plan.categories.find((c) => c.type === "SINKING_FUND")?.id ??

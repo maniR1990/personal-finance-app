@@ -16,6 +16,7 @@ import type { DashboardBudgetItem } from "../../lib/dashboard-types";
 import { usePlanBootContext } from "../../providers/PlanBootProvider";
 import { apiMutate } from "../../lib/api-client";
 import { ROUTES } from "../../lib/api-routes";
+import { useGoalTracker } from "../../hooks/useGoalTracker";
 import { AbandonGoalDialog } from "./AbandonGoalDialog";
 import { CompleteGoalDialog } from "./CompleteGoalDialog";
 import { DeleteGoalDialog } from "./DeleteGoalDialog";
@@ -74,8 +75,24 @@ export function GoalRow({ goal, onFund }: GoalRowProps) {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [activating, setActivating] = useState(false);
+  const [reverting, setReverting] = useState(false);
 
   const { refetch } = usePlanBootContext();
+  const { untrack } = useGoalTracker();
+
+  const handleRevertToDraft = async () => {
+    setReverting(true);
+    try {
+      await apiMutate(
+        ROUTES.goals.revertDraft(goal.id),
+        { method: "PATCH" },
+        { successMessage: `"${goal.name}" moved back to draft — pace removed from budget.` },
+      );
+      await refetch();
+    } finally {
+      setReverting(false);
+    }
+  };
 
   const handleActivate = async () => {
     setActivating(true);
@@ -163,15 +180,17 @@ export function GoalRow({ goal, onFund }: GoalRowProps) {
 
         {/* Status badge */}
         {!isDraft ? (
-          <span className={`pf-goal-row__status pf-goal-row__status--${statusMod}`}>
-            {(health === "at-risk" || health === "overdue") && (
-              <span aria-hidden="true">⚠</span>
-            )}
-            {(health === "on-track" || isComplete) && (
-              <span aria-hidden="true">✓</span>
-            )}
-            {statusLabel}
-          </span>
+          statusMod !== "none" && (
+            <span className={`pf-goal-row__status pf-goal-row__status--${statusMod}`}>
+              {(health === "at-risk" || health === "overdue") && (
+                <span aria-hidden="true">⚠</span>
+              )}
+              {(health === "on-track" || isComplete) && (
+                <span aria-hidden="true">✓</span>
+              )}
+              {statusLabel}
+            </span>
+          )
         ) : (
           <span className="pf-goal-row__status pf-goal-row__status--draft">Draft</span>
         )}
@@ -194,6 +213,12 @@ export function GoalRow({ goal, onFund }: GoalRowProps) {
                   {activating ? "Activating…" : "Activate Goal →"}
                 </DropdownMenuItem>
               )}
+              {!isDraft && (
+                <DropdownMenuItem onSelect={() => void handleRevertToDraft()} disabled={reverting}>
+                  <Icon name="arrowsClockwise" size="sm" />
+                  {reverting ? "Moving to draft…" : "Move to Draft"}
+                </DropdownMenuItem>
+              )}
               {!isDraft && !isComplete && (
                 <DropdownMenuItem onSelect={() => onFund()}>
                   <Icon name="arrowRight" size="sm" />
@@ -211,6 +236,9 @@ export function GoalRow({ goal, onFund }: GoalRowProps) {
                   Cancel Goal
                 </DropdownMenuItem>
               )}
+              <DropdownMenuItem onSelect={() => void untrack(goal.id, goal.name)}>
+                Remove from goals list
+              </DropdownMenuItem>
               <DropdownMenuItem destructive onSelect={() => setDeleteOpen(true)}>
                 <Icon name="trash" size="sm" />
                 Delete

@@ -10,6 +10,7 @@ import { useGoalItems, type GoalItem } from "../../hooks/useGoalItems";
 import { formatInr } from "../../lib/metrics";
 import { GoalRow } from "./GoalRow";
 import { GoalDropTarget } from "./GoalFundingDnd";
+import { GoalTrackerPicker } from "./GoalTrackerPicker";
 
 type GoalsSectionProps = {
   onCreateGoal: () => void;
@@ -172,10 +173,21 @@ function GoalsTimeline({
 }
 
 export function GoalsSection({ onCreateGoal, onFundGoal }: GoalsSectionProps) {
-  const { loading } = usePlanBootContext();
+  const { loading, data } = usePlanBootContext();
   const [filter, setFilter] = useState<FilterKey>("all");
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   const allGoals = useGoalItems();
+
+  const untrackedCount = useMemo(() => {
+    if (!data) return 0;
+    const tracked = new Set(data.trackedGoalItemIds);
+    return data.plan.categories
+      .filter((c) => c.type === "SINKING_FUND" || c.type === "INVESTMENT")
+      .flatMap((c) => c.items)
+      .filter((i) => !tracked.has(i.id) && (i.status === "DRAFT" || i.status === "ACTIVE"))
+      .length;
+  }, [data]);
 
   const filteredGoals = useMemo(() => {
     const enriched = enrichGoals(allGoals);
@@ -202,19 +214,33 @@ export function GoalsSection({ onCreateGoal, onFundGoal }: GoalsSectionProps) {
 
   if (allGoals.length === 0) {
     return (
-      <div className="pf-goals-empty">
-        <p className="pf-lead">No goals yet</p>
-        <p className="pf-caption" style={{ marginBottom: "1rem" }}>
-          Create a sinking fund goal to track big purchases
-        </p>
-        <Button
-          type="button"
-          startIcon={<Icon name="plus" size="sm" />}
-          onClick={onCreateGoal}
-        >
-          Create your first goal
-        </Button>
-      </div>
+      <>
+        <div className="pf-goals-empty">
+          <p className="pf-lead">No goals tracked yet</p>
+          <p className="pf-caption" style={{ marginBottom: "1rem" }}>
+            Create a new goal or add an existing sinking fund / investment item to track here.
+          </p>
+          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", justifyContent: "center" }}>
+            <Button
+              type="button"
+              startIcon={<Icon name="plus" size="sm" />}
+              onClick={onCreateGoal}
+            >
+              New goal
+            </Button>
+            {untrackedCount > 0 && (
+              <Button
+                type="button"
+                variant="outlined"
+                onClick={() => setPickerOpen(true)}
+              >
+                Add existing ({untrackedCount})
+              </Button>
+            )}
+          </div>
+        </div>
+        <GoalTrackerPicker open={pickerOpen} onOpenChange={setPickerOpen} />
+      </>
     );
   }
 
@@ -226,6 +252,7 @@ export function GoalsSection({ onCreateGoal, onFundGoal }: GoalsSectionProps) {
   ];
 
   return (
+    <>
     <div className="pf-goals-section">
       <div className="pf-goals-section__header">
         <div className="pf-goals-filters">
@@ -240,14 +267,26 @@ export function GoalsSection({ onCreateGoal, onFundGoal }: GoalsSectionProps) {
             </button>
           ))}
         </div>
-        <Button
-          type="button"
-          size="small"
-          startIcon={<Icon name="plus" size="sm" />}
-          onClick={onCreateGoal}
-        >
-          New goal
-        </Button>
+        <div style={{ display: "flex", gap: "0.375rem" }}>
+          {untrackedCount > 0 && (
+            <Button
+              type="button"
+              size="small"
+              variant="outlined"
+              onClick={() => setPickerOpen(true)}
+            >
+              Add existing
+            </Button>
+          )}
+          <Button
+            type="button"
+            size="small"
+            startIcon={<Icon name="plus" size="sm" />}
+            onClick={onCreateGoal}
+          >
+            New goal
+          </Button>
+        </div>
       </div>
 
       {allGoals.length > 0 && (
@@ -286,5 +325,7 @@ export function GoalsSection({ onCreateGoal, onFundGoal }: GoalsSectionProps) {
 
       <GoalsTimeline goals={filteredGoals} onFundGoal={onFundGoal} />
     </div>
+    <GoalTrackerPicker open={pickerOpen} onOpenChange={setPickerOpen} />
+    </>
   );
 }

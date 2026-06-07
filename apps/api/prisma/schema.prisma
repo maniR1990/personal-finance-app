@@ -52,6 +52,18 @@ enum BillingFrequency {
   ANNUAL
 }
 
+enum ContributionType {
+  SEEDED
+  MANUAL
+  OPENING_BALANCE
+}
+
+enum ContributionStatus {
+  ACTIVE
+  SKIPPED
+  CANCELLED
+}
+
 // —— Embedded sub-documents (MonthlyPlan aggregate) ——
 
 type ExpenseGroup {
@@ -165,6 +177,7 @@ model Account {
   id               String         @id @default(auto()) @map("_id") @db.ObjectId
   name             String
   type             AccountType
+  isSalary         Boolean        @default(false)
   currentBalance   Float          @default(0)
   lastReconciledAt DateTime?
   rolloverPolicy   RolloverPolicy @default(CARRY_FORWARD)
@@ -204,18 +217,60 @@ model Transaction {
 // —— Goal Detail (on-demand rich content per BudgetItem goal) ——
 
 model GoalDetail {
-  id          String           @id @default(auto()) @map("_id") @db.ObjectId
-  itemId      String           @unique
-  description String?
-  lineItems   GoalLineItem[]
-  tasks       GoalTask[]
-  contacts    GoalContact[]
-  keyInfo     GoalKeyInfo[]
-  experience  GoalExperience[]
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+  id                  String           @id @default(auto()) @map("_id") @db.ObjectId
+  itemId              String           @unique
+  isTracked           Boolean          @default(false) // opt-in: shows on Goals page
+  description         String?
+  lineItems           GoalLineItem[]
+  tasks               GoalTask[]
+  contacts            GoalContact[]
+  keyInfo             GoalKeyInfo[]
+  experience          GoalExperience[]
+  // Ledger fields — added for Hybrid Ledger System
+  openingBalance      Int              @default(0) // paise; set once via opening balance flow
+  openingBalanceSetAt DateTime?
+  fundedAt            DateTime?        // set when liveBalance >= targetAmount; seeder stops after this
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
 
   @@map("goal_details")
+}
+
+// —— Goal Contribution Ledger ——
+
+/// One row per monthly contribution event per goal.
+/// SEEDED rows are auto-created on rollover; MANUAL rows are user-created top-ups.
+/// OPENING_BALANCE is created once during the migration/onboarding flow.
+model GoalContribution {
+  id           String             @id @default(auto()) @map("_id") @db.ObjectId
+  itemId       String
+  month        String             // "YYYY-MM" — canonical, timezone-agnostic
+  amount       Int                // paise (₹ × 100) — current contribution amount
+  seededAmount Int                // paise — snapshot of plannedAmount at seed time; immutable
+  type         ContributionType
+  status       ContributionStatus @default(ACTIVE)
+  isEdited     Boolean            @default(false)
+  editedAt     DateTime?          // when a SEEDED record was first user-edited
+  note         String?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt  // used as optimistic concurrency token
+
+  @@index([itemId])
+  @@index([itemId, month])
+  @@map("goal_contributions")
+}
+
+/// Append-only audit log for goal field changes. Never deleted.
+model GoalAuditEvent {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  goalId    String
+  field     String
+  oldValue  String
+  newValue  String
+  changedAt DateTime @default(now())
+
+  @@index([goalId])
+  @@map("goal_audit_events")
 }
 
 type GoalLineItem {
@@ -224,6 +279,10 @@ type GoalLineItem {
   notes         String?
   plannedAmount Float
   actualAmount  Float?
+  // Ledger fields — null on legacy records; null status treated as "pending"
+  status        String?   // "pending" | "settled" | "cancelled"
+  settledAt     DateTime?
+  cancelledAt   DateTime?
 }
 
 type GoalTask {
@@ -251,4 +310,18 @@ type GoalExperience {
   id    String
   date  String
   entry String
+}
+
+/// One row per goal migrated during the opening-balance backfill.
+/// Append-only audit trail for the admin migration script. Never deleted.
+model MigrationAuditLog {
+  id               String   @id @default(auto()) @map("_id") @db.ObjectId
+  goalId           String
+  action           String   // e.g. "OPENING_BALANCE_MIGRATED"
+  oldCurrentAmount Float?   // rupees — the BudgetItem.currentAmount before migration
+  newOpeningBalance Int     // paise — the value written to GoalDetail.openingBalance
+  migratedAt       DateTime @default(now())
+
+  @@index([goalId])
+  @@map("migration_audit_log")
 }

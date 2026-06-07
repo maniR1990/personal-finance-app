@@ -148,6 +148,7 @@ export function SettingsAccountsSection() {
                   <TableCell header>Unused balance</TableCell>
                   <TableCell header align="right">Balance</TableCell>
                   <TableCell header align="right">This Month</TableCell>
+                  <TableCell header align="center" aria-label="Salary account" title="Mark one account as your salary account to enable auto-income suggestions">Salary A/C</TableCell>
                   <TableCell header aria-label="Actions" />
                 </TableRow>
               </TableHeader>
@@ -206,6 +207,17 @@ export function SettingsAccountsSection() {
                         <span className={netClass}>
                           {net === 0 ? "—" : `${net > 0 ? "+" : ""}${formatInr(net)}`}
                         </span>
+                      </TableCell>
+                      <TableCell dataLabel="Salary A/C" align="center">
+                        <button
+                          type="button"
+                          className={`pf-icon-btn${account.isSalary ? " pf-icon-btn--salary-active" : ""}`}
+                          aria-label={account.isSalary ? `${account.name} is your salary account — click to unset` : `Mark ${account.name} as salary account`}
+                          title={account.isSalary ? "Salary account — click to unset" : "Mark as salary account"}
+                          onClick={() => void updateAccount(account.id, { isSalary: !account.isSalary })}
+                        >
+                          <Icon name="wallet" size="sm" />
+                        </button>
                       </TableCell>
                       <TableCell align="right">
                         <div className="pf-acct-action-group">
