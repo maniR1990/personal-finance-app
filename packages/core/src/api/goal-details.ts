@@ -6,6 +6,10 @@ export const goalLineItemSchema = z.object({
   notes: z.string().nullable().optional(),
   plannedAmount: z.number().min(0),
   actualAmount: z.number().min(0).nullable().optional(),
+  // Ledger fields — must be preserved on every PATCH so epoch guard works
+  status: z.string().nullable().optional(),
+  settledAt: z.string().nullable().optional(),
+  cancelledAt: z.string().nullable().optional(),
 });
 
 export const goalTaskSchema = z.object({
@@ -36,6 +40,7 @@ export const goalExperienceSchema = z.object({
 });
 
 export const goalDetailPatchSchema = z.object({
+  isTracked: z.boolean().optional(),
   description: z.string().nullable().optional(),
   lineItems: z.array(goalLineItemSchema).optional(),
   tasks: z.array(goalTaskSchema).optional(),

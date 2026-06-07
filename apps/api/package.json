@@ -9,6 +9,7 @@
     "db:push": "prisma db push",
     "seed:smoke": "node scripts/seed-smoke.mjs",
     "test:smoke": "node scripts/api-smoke-test.mjs",
+    "migrate:opening-balance": "node scripts/migrate-opening-balance.mjs",
     "test": "vitest run",
     "test:e2e": "vitest run test/api.e2e.test.ts test/dashboard-workflow.e2e.test.ts"
   },

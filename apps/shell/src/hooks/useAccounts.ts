@@ -38,7 +38,7 @@ export function useAccounts() {
   );
 
   const updateAccount = useCallback(
-    async (accountId: string, patch: { name?: string; rolloverPolicy?: RolloverPolicy }) => {
+    async (accountId: string, patch: { name?: string; rolloverPolicy?: RolloverPolicy; isSalary?: boolean }) => {
       await apiMutate<DashboardAccount>(
         ROUTES.accounts.update(accountId),
         {

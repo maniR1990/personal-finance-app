@@ -21,14 +21,21 @@ import {
 import {
   formatPlanMonthLabel,
   parsePlanMonthYear,
+  planIdToMonthString,
 } from "../../shared/utils/plan-month-year";
 import { CategoryService } from "../categories/category.service";
+import { GoalContributionSeeder } from "../goal-contributions/goal-contribution.seeder";
+import { GoalAuditService } from "../goal-audit/goal-audit.service";
+import { AUDITABLE_FIELDS } from "../goal-audit/goal-audit.constants";
+import { SEEDABLE_FREQUENCIES, GOAL_CATEGORY_TYPES } from "../goal-contributions/goal-contribution.constants";
 
 @Injectable()
 export class PlanService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly categories: CategoryService,
+    private readonly seeder: GoalContributionSeeder,
+    private readonly audit: GoalAuditService,
   ) {}
 
   async listHistory(months: number, throughMonth?: string) {
@@ -152,16 +159,21 @@ export class PlanService {
       ]),
     );
 
-    // Derive totalIncome from INCOME transactions if any exist, same as listHistory.
-    // Logging income transactions drives the routing panel without a separate updateIncome call.
-    const incomeFromTx = plan.transactions
-      .filter((t) => t.type === "INCOME")
-      .reduce((s, t) => s + t.amount, 0);
-    const derivedPlan = incomeFromTx > 0
-      ? { ...plan, totalIncome: incomeFromTx }
-      : plan;
+    // plan.totalIncome is the source of truth (set via PATCH /income).
+    // The salary suggestion feature (GET /salary-suggestion) handles auto-detection.
+    const derivedPlan = plan;
 
-    return { plan: derivedPlan, accounts, categoryDefaults };
+    const trackedGoals = await this.prisma.goalDetail.findMany({
+      where: { isTracked: true },
+      select: { itemId: true },
+    });
+
+    return {
+      plan: derivedPlan,
+      accounts,
+      categoryDefaults,
+      trackedGoalItemIds: trackedGoals.map((g) => g.itemId),
+    };
   }
 
   async addGoal(monthYear: string, input: GoalCreateInput) {
@@ -190,10 +202,19 @@ export class PlanService {
 
     cat.items = [...cat.items, goal];
 
-    return this.prisma.monthlyPlan.update({
-      where: { id: monthYear },
-      data: { categories },
-    });
+    const [updatedPlan] = await Promise.all([
+      this.prisma.monthlyPlan.update({
+        where: { id: monthYear },
+        data: { categories },
+      }),
+      this.prisma.goalDetail.upsert({
+        where: { itemId: goal.id },
+        create: { itemId: goal.id, isTracked: true },
+        update: { isTracked: true },
+      }),
+    ]);
+
+    return updatedPlan;
   }
 
   async completeGoal(itemId: string, input: GoalCompleteInput) {
@@ -239,7 +260,20 @@ export class PlanService {
     }
 
     if (input.name !== undefined) item.name = input.name;
-    if (input.plannedAmount !== undefined) item.plannedAmount = input.plannedAmount;
+    if (input.plannedAmount !== undefined && input.plannedAmount !== item.plannedAmount) {
+      const oldValue = String(item.plannedAmount);
+      item.plannedAmount = input.plannedAmount;
+      this.audit.write({
+        goalId: itemId,
+        field: AUDITABLE_FIELDS.PLANNED_AMOUNT,
+        oldValue,
+        newValue: String(input.plannedAmount),
+      }).catch(() => {
+        // Non-critical: audit failure does not block the update
+      });
+    } else if (input.plannedAmount !== undefined) {
+      item.plannedAmount = input.plannedAmount;
+    }
     if (input.targetAmount !== undefined) item.targetAmount = input.targetAmount;
     if (input.targetDate !== undefined) item.targetDate = input.targetDate;
     if (input.currentAmount !== undefined) item.currentAmount = input.currentAmount;
@@ -286,6 +320,30 @@ export class PlanService {
     });
   }
 
+  async revertToDraft(itemId: string) {
+    const located = await this.locateItem(itemId);
+    const categories = cloneCategories(located.plan.categories);
+    const item = categories[located.categoryIndex]?.items[located.itemIndex];
+    if (!item) throw new NotFoundException(`Goal ${itemId} not found`);
+    if (item.status !== "ACTIVE") {
+      throw new BadRequestException("Only active goals can be moved back to draft");
+    }
+
+    item.status = "DRAFT";
+    item.plannedAmount = 0;
+
+    const totalExpense = categories
+      .filter((c) => c.type !== "INVESTMENT")
+      .flatMap((c) => c.items)
+      .filter((i) => i.status === "ACTIVE")
+      .reduce((s, i) => s + i.plannedAmount, 0);
+
+    return this.prisma.monthlyPlan.update({
+      where: { id: located.plan.id },
+      data: { categories, totalExpense },
+    });
+  }
+
   async abandonGoal(itemId: string) {
     const located = await this.locateItem(itemId);
     const categories = cloneCategories(located.plan.categories);
@@ -328,17 +386,32 @@ export class PlanService {
     item.status = "ACTIVE";
     item.plannedAmount = pace;
 
-    // Recalculate totalExpense to immediately reflect this goal's allocation
     const totalExpense = categories
       .filter((c) => c.type !== "INVESTMENT")
       .flatMap((c) => c.items)
       .filter((i) => i.status === "ACTIVE")
       .reduce((s, i) => s + i.plannedAmount, 0);
 
-    return this.prisma.monthlyPlan.update({
+    const updatedPlan = await this.prisma.monthlyPlan.update({
       where: { id: located.plan.id },
       data: { categories, totalExpense },
     });
+
+    // Seed a contribution for the current month if the goal is MONTHLY
+    const cat = updatedPlan.categories
+      .flatMap((c) => (GOAL_CATEGORY_TYPES as readonly string[]).includes(c.type) ? [c] : [])
+      .find((c) => c.items.some((i) => i.id === itemId));
+
+    if (cat && (SEEDABLE_FREQUENCIES as readonly string[]).includes(item.frequency) && pace > 0) {
+      const month = planIdToMonthString(located.plan.id);
+      if (month) {
+        this.seeder.seedOne(itemId, month, pace).catch(() => {
+          // Non-critical: catchup seeder will retry on next startup
+        });
+      }
+    }
+
+    return updatedPlan;
   }
 
   async updateIncome(monthYear: string, input: IncomeUpdateInput) {

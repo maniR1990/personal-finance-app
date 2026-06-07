@@ -13,6 +13,11 @@ export class AccountRoutes {
     return this.accounts.list();
   }
 
+  @Get("salary-suggestion")
+  getSalarySuggestion() {
+    return this.accounts.getSalarySuggestion();
+  }
+
   @Post()
   create(@Body() body: unknown) {
     return this.accounts.create(parseBody(accountCreateSchema, body));

@@ -1,23 +1,24 @@
 "use client";
 
-import { useState, useRef } from "react";
-import { monthsRemaining } from "../../lib/date-utils";
 import { formatInr } from "../../lib/metrics";
+import { COPY } from "./constants/copy";
+import { fromPaise } from "./utils";
+import type { GoalDetail, LiveBalance } from "./types";
 import type { GoalItem } from "../../hooks/useGoalItems";
-import type { GoalDetail } from "./types";
 
-interface MetricCardProps {
+interface CardProps {
   label: string;
-  value: string;
-  sub?: string;
+  value: React.ReactNode;
+  sub?: React.ReactNode;
+  modifier?: string;
 }
 
-function MetricCard({ label, value, sub }: MetricCardProps) {
+function MetricCard({ label, value, sub, modifier }: CardProps) {
   return (
-    <div className="pf-goal-metrics__card">
+    <div className={`pf-goal-metrics__card${modifier ? ` ${modifier}` : ""}`}>
       <span className="pf-goal-metrics__label">{label}</span>
       <span className="pf-goal-metrics__value">{value}</span>
-      {sub && <span className="pf-goal-metrics__sub">{sub}</span>}
+      {sub != null && <span className="pf-goal-metrics__sub">{sub}</span>}
     </div>
   );
 }
@@ -25,103 +26,106 @@ function MetricCard({ label, value, sub }: MetricCardProps) {
 interface Props {
   goal: GoalItem;
   detail: GoalDetail;
-  onSaveTargetDate?: (date: string | null) => Promise<void>;
 }
 
-export function GoalMetricsStrip({ goal, detail, onSaveTargetDate }: Props) {
-  const [editingDate, setEditingDate] = useState(false);
-  const [dateValue, setDateValue] = useState(goal.targetDate ?? "");
-  const inputRef = useRef<HTMLInputElement>(null);
+export function GoalMetricsStrip({ goal, detail }: Props) {
+  const lb: LiveBalance | null = detail.liveBalance;
+  const isInvestment = goal.categoryType === "INVESTMENT";
 
-  const plannedSpend = detail.lineItems.reduce((s, i) => s + i.plannedAmount, 0);
-  const spentSoFar = detail.lineItems.reduce((s, i) => s + (i.actualAmount ?? 0), 0);
-  const months = goal.targetDate ? monthsRemaining(goal.targetDate) : null;
+  const hasOpeningBalance = detail.openingBalanceSetAt !== null;
 
-  const savedPct = goal.targetAmount
-    ? Math.min(100, Math.round((goal.currentAmount / goal.targetAmount) * 100))
-    : 0;
+  // Pending line items: no actualAmount set (not yet settled)
+  const pendingPlannedPaise = detail.lineItems
+    .filter((li) => li.actualAmount == null && li.status !== "cancelled")
+    .reduce((sum, li) => sum + Math.round(li.plannedAmount * 100), 0);
 
-  const commitDate = async () => {
-    setEditingDate(false);
-    if (!onSaveTargetDate) return;
-    const trimmed = dateValue.trim();
-    await onSaveTargetDate(trimmed || null);
-  };
+  const projectedBalance = lb ? lb.balance - pendingPlannedPaise : null;
 
-  const startEditDate = () => {
-    if (!onSaveTargetDate) return;
-    setDateValue(goal.targetDate ?? "");
-    setEditingDate(true);
-    setTimeout(() => inputRef.current?.showPicker?.(), 50);
-  };
+  const settledCount = detail.lineItems.filter((li) => li.actualAmount != null && li.status !== "cancelled").length;
+
+  // ── LIVE BALANCE card ──────────────────────────────────────
+  const liveBalanceValue = (() => {
+    if (!hasOpeningBalance || !lb) {
+      return <span className="pf-goal-metrics__value--muted">—</span>;
+    }
+    if (lb.isOverdrawn) {
+      return <span className="pf-goal-metrics__value--error">{formatInr(fromPaise(lb.balance))}</span>;
+    }
+    if (lb.isFunded) {
+      return <span className="pf-goal-metrics__value--funded">{formatInr(fromPaise(lb.balance))}</span>;
+    }
+    return formatInr(fromPaise(lb.balance));
+  })();
+
+  const liveBalanceSub = (() => {
+    if (!hasOpeningBalance) {
+      return (
+        <a
+          href="#pf-contributions-panel"
+          className="pf-goal-metrics__sub--link"
+          onClick={(e) => {
+            e.preventDefault();
+            document.getElementById("pf-contributions-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }}
+        >
+          {COPY.balance.noOpeningBalanceSub}
+        </a>
+      );
+    }
+    if (lb?.isOverdrawn) {
+      return <span className="pf-goal-metrics__sub--error">{COPY.balance.overdrawnSub}</span>;
+    }
+    if (lb?.isFunded) {
+      return <span className="pf-goal-metrics__sub--funded">{COPY.balance.fundedSub}</span>;
+    }
+    if (lb?.needsAttention) {
+      return <span className="pf-goal-metrics__sub--warning">{COPY.balance.attentionNotice}</span>;
+    }
+    return isInvestment ? COPY.balance.investmentSub : COPY.balance.contributionsSub;
+  })();
+
+  const liveBalanceModifier = lb?.isFunded
+    ? " pf-goal-metrics__card--funded"
+    : lb?.isOverdrawn
+      ? " pf-goal-metrics__card--overdrawn"
+      : "";
 
   return (
     <div className="pf-goal-metrics">
-      {goal.targetAmount != null && (
-        <MetricCard
-          label="Saved"
-          value={formatInr(goal.currentAmount)}
-          sub={`of ${formatInr(goal.targetAmount)} · ${savedPct}%`}
-        />
-      )}
+
+      {/* 1 — Live Balance */}
       <MetricCard
-        label="Monthly Plan"
-        value={formatInr(goal.plannedAmount)}
-        sub={goal.isAuto ? "auto-funded" : "manual"}
-      />
-      <MetricCard
-        label="Planned Spend"
-        value={plannedSpend > 0 ? formatInr(plannedSpend) : "—"}
-        sub={`${detail.lineItems.length} line item${detail.lineItems.length === 1 ? "" : "s"}`}
-      />
-      <MetricCard
-        label="Spent So Far"
-        value={spentSoFar > 0 ? formatInr(spentSoFar) : "—"}
-        sub={plannedSpend > 0 ? `${Math.round((spentSoFar / plannedSpend) * 100)}% of plan` : undefined}
+        label="Live Balance"
+        value={liveBalanceValue}
+        sub={liveBalanceSub}
+        modifier={liveBalanceModifier.trim() || undefined}
       />
 
-      {/* TARGET DATE — click to edit */}
-      <div
-        className={`pf-goal-metrics__card${onSaveTargetDate ? " pf-goal-metrics__card--editable" : ""}`}
-        onClick={!editingDate ? startEditDate : undefined}
-        title={onSaveTargetDate ? "Click to set target date" : undefined}
-      >
-        <span className="pf-goal-metrics__label">Target Date</span>
-        {editingDate ? (
-          <input
-            ref={inputRef}
-            className="pf-goal-metrics__date-input"
-            type="date"
-            value={dateValue}
-            onChange={(e) => setDateValue(e.target.value)}
-            onBlur={commitDate}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") commitDate();
-              if (e.key === "Escape") { setEditingDate(false); setDateValue(goal.targetDate ?? ""); }
-            }}
-            onClick={(e) => e.stopPropagation()}
-            autoFocus
-          />
-        ) : (
-          <span className="pf-goal-metrics__value">
-            {goal.targetDate
-              ? new Date(goal.targetDate).toLocaleDateString("en-IN", { month: "short", year: "numeric" })
-              : "—"}
-          </span>
-        )}
-        {!editingDate && months !== null && (
-          <span className="pf-goal-metrics__sub">
-            {months < 0
-              ? `${Math.abs(months)} mo overdue`
-              : months === 0
-                ? "this month"
-                : `${months} mo left`}
-          </span>
-        )}
-        {!editingDate && !goal.targetDate && onSaveTargetDate && (
-          <span className="pf-goal-metrics__sub pf-goal-metrics__sub--hint">click to set</span>
-        )}
-      </div>
+      {/* 2 — Total Contributed */}
+      <MetricCard
+        label="Total Contributed"
+        value={lb ? formatInr(fromPaise(lb.totalContributed)) : "—"}
+        sub={lb ? `${lb.contributionMonthCount} month${lb.contributionMonthCount === 1 ? "" : "s"}` : undefined}
+      />
+
+      {/* 3 — Total Spent (Sinking Fund only) */}
+      {!isInvestment && (
+        <MetricCard
+          label="Total Spent"
+          value={lb ? formatInr(fromPaise(lb.totalWithdrawn)) : "—"}
+          sub={`${settledCount} settled expense${settledCount === 1 ? "" : "s"}`}
+        />
+      )}
+
+      {/* 4 — Projected (Sinking Fund only) */}
+      {!isInvestment && (
+        <MetricCard
+          label="Balance After Expenses"
+          value={projectedBalance != null ? formatInr(fromPaise(projectedBalance)) : "—"}
+          sub="after planned spend"
+        />
+      )}
+
     </div>
   );
 }

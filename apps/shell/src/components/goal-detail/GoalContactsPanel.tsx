@@ -7,7 +7,9 @@ import type { GoalContact, GoalKeyInfo } from "./types";
 interface Props {
   contacts: GoalContact[];
   keyInfo: GoalKeyInfo[];
+  description: string | null;
   onSave: (contacts: GoalContact[], keyInfo: GoalKeyInfo[]) => void;
+  onSaveDescription: (desc: string) => void;
 }
 
 const EMPTY_CONTACT = { name: "", role: "", phone: "" };
@@ -21,7 +23,9 @@ function initials(name: string): string {
     .join("");
 }
 
-export function GoalContactsPanel({ contacts, keyInfo, onSave }: Props) {
+export function GoalContactsPanel({ contacts, keyInfo, description, onSave, onSaveDescription }: Props) {
+  const [editingDesc, setEditingDesc] = useState(false);
+  const [draftDesc, setDraftDesc] = useState(description ?? "");
   const [showContactForm, setShowContactForm] = useState(false);
   const [showInfoForm, setShowInfoForm] = useState(false);
   const [contactForm, setContactForm] = useState(EMPTY_CONTACT);
@@ -99,6 +103,56 @@ export function GoalContactsPanel({ contacts, keyInfo, onSave }: Props) {
         <span className="pf-goal-panel__title">Key Contacts &amp; Info</span>
       </div>
       <div className="pf-goal-panel__body">
+
+        {/* Notes sub-section */}
+        <div className="pf-goal-panel__sub-header">
+          <span className="pf-goal-panel__sub-label">Notes</span>
+          {!editingDesc && (
+            <button
+              type="button"
+              className="pf-btn pf-btn--ghost pf-btn--xs"
+              onClick={() => { setDraftDesc(description ?? ""); setEditingDesc(true); }}
+            >
+              {description ? "Edit" : "+ Add"}
+            </button>
+          )}
+        </div>
+
+        {editingDesc ? (
+          <div className="pf-goal-add-form">
+            <textarea
+              className="pf-input pf-input--sm pf-goal-notes__textarea"
+              rows={3}
+              placeholder="Add notes about this goal…"
+              value={draftDesc}
+              // biome-ignore lint/a11y/noAutofocus: intentional UX — field just opened by user action
+              autoFocus
+              onChange={(e) => setDraftDesc(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setEditingDesc(false);
+              }}
+            />
+            <div className="pf-goal-add-form__actions">
+              <button type="button" className="pf-btn pf-btn--ghost pf-btn--sm" onClick={() => setEditingDesc(false)}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="pf-btn pf-btn--primary pf-btn--sm"
+                onClick={() => { onSaveDescription(draftDesc.trim()); setEditingDesc(false); }}
+              >
+                Save
+              </button>
+            </div>
+          </div>
+        ) : description ? (
+          <p className="pf-goal-notes__text">{description}</p>
+        ) : (
+          <p className="pf-goal-panel__empty">No notes added</p>
+        )}
+
+        {/* Divider */}
+        <div className="pf-goal-panel__divider" />
 
         {/* Contacts sub-section */}
         <div className="pf-goal-panel__sub-header">

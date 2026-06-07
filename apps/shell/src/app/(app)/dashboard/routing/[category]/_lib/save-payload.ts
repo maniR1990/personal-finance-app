@@ -19,6 +19,8 @@ export function buildSaveItems(
   editedBilling: Record<number, BillingDraft>,
   editedFunding: Record<number, string | null>,
   editedGroups: Record<number, ExpenseGroupDraft[]>,
+  editedAddedBilling: Record<number, BillingDraft> = {},
+  editedAddedFunding: Record<number, string | null> = {},
 ): SaveItem[] {
   const fromDisplay: SaveItem[] = displayRows.map((r) => {
     const baseRow = baseRows[r.baseIndex] ?? { name: r.name, plannedAmount: r.planned };
@@ -38,13 +40,16 @@ export function buildSaveItems(
     };
   });
 
-  const fromAdded: SaveItem[] = addedDisplayRows.map((r) => ({
-    name: r.name,
-    plannedAmount: r.planned,
-    expenseGroups: [],
-    billingSchedule: null,
-    fundedByAccountId: null,
-  }));
+  const fromAdded: SaveItem[] = addedDisplayRows.map((r) => {
+    const billing = editedAddedBilling[r.addedIndex] ?? null;
+    return {
+      name: r.name,
+      plannedAmount: r.planned,
+      expenseGroups: [],
+      billingSchedule: billing ? { ...billing, billingAmount: r.planned } : null,
+      fundedByAccountId: editedAddedFunding[r.addedIndex] ?? null,
+    };
+  });
 
   const uncommitted: SaveItem[] = uncommittedName.trim()
     ? [{ name: uncommittedName.trim(), plannedAmount: Math.max(0, uncommittedAmount), expenseGroups: [], billingSchedule: null, fundedByAccountId: null }]

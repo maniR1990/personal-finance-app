@@ -104,3 +104,60 @@
 .pf-sweep-breakdown__num {
   text-align: right;
 }
+
+/* ═══════════════════════════════════════════════════════════
+   Goal Tracker Picker dialog
+   ═══════════════════════════════════════════════════════════ */
+
+.pf-tracker-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  max-height: 22rem;
+  overflow-y: auto;
+}
+
+.pf-tracker-picker__empty {
+  padding: 1rem 0;
+  text-align: center;
+}
+
+.pf-tracker-picker__row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.25rem;
+  border-bottom: 1px solid var(--pf-color-border, #e5e7eb);
+}
+
+.pf-tracker-picker__row:last-child {
+  border-bottom: none;
+}
+
+.pf-tracker-picker__emoji {
+  font-size: 1.5rem;
+  width: 2rem;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.pf-tracker-picker__info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.pf-tracker-picker__name {
+  font-size: var(--f-sm, 0.875rem);
+  font-weight: 500;
+  color: var(--pf-color-text-primary, #111);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pf-tracker-picker__meta {
+  font-size: var(--f-xs, 0.75rem);
+  color: var(--pf-color-text-muted, #6b7280);
+}
